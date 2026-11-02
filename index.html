@@ -188,6 +188,15 @@
   .btn-ghost{background:var(--surface);color:var(--paper);border:1px solid var(--line)}
   .btn.danger{color:var(--laser);border-color:rgba(214,64,44,.4)}
   .btn-row{display:flex;gap:10px}
+  /* v152: Delete / Mark under the Add-manually buttons */
+  .m-extra{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .m-xbtn{background:none;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:var(--sans);
+    font-size:13px;font-weight:650;color:var(--paper);cursor:pointer}
+  .m-xbtn.del{color:var(--laser);border-color:rgba(214,64,44,.45)}
+  .m-xbtn.mark{color:var(--paper)}
+  .m-xbtn.mark.on{color:#C98A12;border-color:#C98A12;background:rgba(201,138,18,.10)}
+  body.light .m-xbtn.mark.on{color:#8A5A12;border-color:#E0B76A;background:#FBF0DC}
+  .m-xnote{font-size:11px;color:var(--muted);margin:0;line-height:1.35}
   .btn-row .btn{margin-top:12px}
   /* the sync FAB floats bottom-right over this row — keep clear of it */
   .btn-row-clear{padding-right:64px;margin-top:12px}
@@ -1521,6 +1530,21 @@
   .nm-bdg.pack{color:#f0c98a;border:1px solid #5a4a33;background:#2a2118;margin-left:5px;font-size:10px;padding:1px 5px}
   .nm-bdg.org{color:#3ecf8e;border:1px solid #1f5c3f;background:#14261d;margin-right:5px}
   .nm-bdg.bulk{color:#8ab4f8;border:1px solid #2d4468;background:#171f2e;margin-left:5px}
+  /* v152: badges bigger + easier to read on every screen (a user couldn't read
+     them). Brand/Organic/Bulk were 8px, pack/weight 10px. The box height is
+     pinned (line-height in px, no vertical padding) to 16px -- no taller than the
+     item-name line -- so rows don't grow and baselines don't shift. */
+  .nm-bdg{font-size:11px;line-height:14px;padding:0 5px;letter-spacing:.03em}
+  .nm-bdg.pack,.nm-bdg.wt{font-size:11px;line-height:14px;padding:0 5px}
+  .nm-bdg.ec{font-size:10px;line-height:16px;padding:0}
+  .pg-ends>h5 .nm-bdg.ec{font-size:9px;line-height:15px}
+  .cat-nm .own,.cat-nm .deck{font-size:11px;line-height:14px;padding:1px 6px}
+  .sbar{font-size:11px;line-height:14px;padding:0 5px}
+  .orow2 .d .sbar{font-size:10px;line-height:13px;padding:0 4px}
+  .badge{font-size:11px;line-height:14px;padding:1px 6px;letter-spacing:.05em}
+  .vb-bdg{font-size:11px;line-height:14px}
+  .wtag{font-size:12px;line-height:14px}
+  .pick-row .pn .eachtag{font-size:12px;line-height:14px}
   .cat-wrap{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
   .cat-h{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
   .cat-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -2198,7 +2222,7 @@
        older one is still alive it hands Chrome the OLD manifest — no id, still
        called "Label" — so Chrome keeps recognising the app it already has. A
        different URL is a different cache entry, so this one cannot be stale. -->
-  <link rel="manifest" href="./manifest.json?v=151.8">
+  <link rel="manifest" href="./manifest.json?v=152">
   <meta name="theme-color" content="#14171A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2514,6 +2538,10 @@
       </button>
       <button class="route route-ai" id="apPrompt">
         <b>Prompt</b>
+      </button>
+      <button class="route route-ai" id="apPdf">
+        <b>PDF +</b>
+        <small>The supplier's PDF &mdash; from Drive, email or Files. Most accurate.</small>
       </button>
       <button class="route" id="apPaste">
         <b>Paste text</b>
@@ -3373,6 +3401,13 @@
       <button class="btn btn-ghost" id="mCancel">Cancel</button>
       <button class="btn btn-ghost hidden" id="mReset">Reset to built-in</button>
       <button class="btn btn-primary" id="mSave">Add item</button>
+    </div>
+    <!-- v152: remove an entry someone added (Delete), or flag a built-in one for
+         the admin (Mark) -- built-ins ship inside the app and can't be deleted here -->
+    <div class="m-extra hidden" id="mExtra">
+      <button type="button" class="m-xbtn del hidden" id="mDel">Delete this item</button>
+      <button type="button" class="m-xbtn mark hidden" id="mMark">Mark for the admin to delete</button>
+      <p class="m-xnote hidden" id="mMarkNote">Built-in item &mdash; marked rows are highlighted in the PLU / Barcode DB tab for the admin.</p>
     </div>
   </div>
 </div>
@@ -4923,26 +4958,22 @@ async function passwordMatchesCache(pass){
   try{ return (await pwHash(pass)) === h; }catch(e){ return false; }
 }
 const KEY_SEEN   = "label_seen_v1";      // last time you actually used it
-const IDLE_MS    = 30 * 60 * 1000;
+const IDLE_MS    = 2 * 60 * 60 * 1000;   // v152: 2 hours (was 30 min)
 
 /* The password is remembered so you don't retype it forty times a shift, but a
-   phone left on a pallet shouldn't stay open forever. Fifteen minutes of doing
-   nothing, or a full close, and it asks again.
-   Minimising is NOT locking: you switch to Gallery to read an invoice and come
-   straight back, and being thrown out for that would make the app unusable.
-   The clock keeps running while you're away, so fifteen minutes in Gallery
-   locks it just the same. */
+   phone left on a pallet shouldn't stay open forever. Two hours without a tap
+   and it asks again.
+   v152: closing the app no longer locks it on its own. Android quietly kills a
+   backgrounded app (camera, gallery, another app), and that looked exactly like
+   a full close, so people were asked for the password after a minute away.
+   Now only the 2-hour idle clock decides; it keeps running while you're away,
+   so two hours in another app locks it just the same. */
 function touchSeen(){
   try{ localStorage.setItem(KEY_SEEN, String(Date.now())); }catch(e){}
 }
 
-/* localStorage survives a full close, so an idle clock kept there would let you
-   straight back in after quitting — which is not what "ask when it's closed"
-   means. sessionStorage is the one that actually dies with the app, so its
-   absence IS the cold start. */
-function isColdStart(){
-  try{ return !sessionStorage.getItem("cc_live"); }catch(e){ return false; }
-}
+/* v152: the cold-start check (isColdStart) is gone -- see IDLE_MS above. The
+   idle clock lives in localStorage on purpose, so it survives a close. */
 function markLive(){
   try{ sessionStorage.setItem("cc_live", "1"); }catch(e){}
 }
@@ -5262,10 +5293,10 @@ async function tryUnlock(pass){
 async function bootLock(){
   try{ document.getElementById("lockSub").textContent = rotLine(BOOT_LINES, "boot"); }catch(e){}
   const remembered = localStorage.getItem(KEY_UNLOCK);
-  // A cold start is always a fresh ask when a password is in play. The remembered
-  // password only saves you from retyping WITHIN a session, never across one.
-  // Two separate reasons to ask: the app was closed, or it sat untouched.
-  const stale = remembered && (isColdStart() || idleTooLong());
+  // v152: only the idle clock decides (2 h). A close/reopen inside that window
+  // opens straight away -- Android killing the app in the background used to
+  // count as a close and ask for the password again.
+  const stale = remembered && idleTooLong();
   if(!navigator.onLine){
     // No signal. Within the timeout, open straight away as before. If it's gone
     // stale, don't strand the phone: show the lock so the password can be TYPED
@@ -5538,6 +5569,8 @@ async function publishDb(){
 /* Pull the two tabs back and cache them, keyed by code for instant lookups. */
 const KEY_DBQ = "label_dbq_v1";
 function queueDbUpsert(kind,row){ try{ const q=JSON.parse(localStorage.getItem(KEY_DBQ)||"[]"); q.push({kind,row}); localStorage.setItem(KEY_DBQ, JSON.stringify(q)); }catch(e){} }
+/* v152: deletes and marks wait in the same queue (in order) when offline */
+function queueDbOp(it){ try{ const q=JSON.parse(localStorage.getItem(KEY_DBQ)||"[]"); q.push(it); localStorage.setItem(KEY_DBQ, JSON.stringify(q)); }catch(e){} }
 async function dbUpsert(kind,row){
   if(!proxyUrl()) return;
   // v151.3: a brand typed into the name goes to the Brand column (never over a different brand)
@@ -5553,7 +5586,13 @@ async function flushDbQueue(){
   let q; try{ q=JSON.parse(localStorage.getItem(KEY_DBQ)||"[]"); }catch(e){ q=[]; }
   if(!q.length) return;
   const rest=[];
-  for(const it of q){ try{ await callProxy({ action:"dbUpsert", kind:it.kind, row:it.row }); }catch(e){ rest.push(it); } }
+  for(const it of q){
+    try{
+      if(it.op === "delete")    await callProxy({ action:"dbDelete", kind:it.kind, key:it.key });
+      else if(it.op === "mark") await callProxy({ action:"dbMark", kind:it.kind, key:it.key, mark:!!it.mark, name:it.name||"", brand:it.brand||"" });
+      else                      await callProxy({ action:"dbUpsert", kind:it.kind, row:it.row });
+    }catch(e){ rest.push(it); }
+  }
   try{ localStorage.setItem(KEY_DBQ, JSON.stringify(rest)); }catch(e){}
 }
 /* ---- v151.3: brand belongs in the Brand column, never in the Name ----------
@@ -5646,8 +5685,10 @@ async function dbBrandHeal(splitN, fills, conflicts, manual){
 async function pullDb(opts){
   const d = await callProxy({ action:"getDb" });
   if(d && d.ok){
-    const pMap = {}; (d.plu || []).forEach(r=>{ if(r.plu) pMap[r.plu] = { name:r.name, brand:r.brand, packWt:r.packWt, origin:r.origin, unit:r.unit, store:r.store, deck:r.deck, sbar:r.sbar, art:r.art }; });
-    const bMap = {}; (d.barcodes || []).forEach(r=>{ if(r.code) bMap[r.code] = { name:r.name, brand:r.brand, packWt:r.packWt, origin:r.origin, unit:r.unit, pack:r.pack, size:r.size, store:r.store, deck:r.deck, sbar:r.sbar, art:r.art }; });
+    const pMap = {}; (d.plu || []).forEach(r=>{ if(r.plu) pMap[r.plu] = { name:r.name, brand:r.brand, packWt:r.packWt, origin:r.origin, unit:r.unit, store:r.store, deck:r.deck, sbar:r.sbar, art:r.art, mark:r.mark||"" }; });
+    // v152: the Sheet drops leading zeros (number cells) -- put them back before
+    // the code is used for anything (drawing, search, autofill).
+    const bMap = {}; (d.barcodes || []).forEach(r=>{ if(r.code) r.code = bcRestoreZeros(String(r.code).replace(/\D/g,"")); if(r.code) bMap[r.code] = { name:r.name, brand:r.brand, packWt:r.packWt, origin:r.origin, unit:r.unit, pack:r.pack, size:r.size, store:r.store, deck:r.deck, sbar:r.sbar, art:r.art, mark:r.mark||"" }; });
     // v151.3: brand out of the name + blank brand from the built-in item, so
     // every reader (search, autofill, nameForCode) sees clean rows whatever
     // state the Sheet is in. The Sheet itself is healed in the background.
@@ -5973,6 +6014,34 @@ function matchItem(name, brand, q){
   const words = qn.core.toLowerCase().split(/\s+/).filter(Boolean);
   return words.every(w=> p.core.indexOf(w) >= 0);
 }
+/* v152: barcodes that lost their leading zero(s). The Sheet stores the Barcode
+   column as numbers, so a code typed as 03338324026 (the shelf-tag number) came
+   back to every phone as 3338324026, and was drawn as CODE128 of that wrong
+   number: the handheld reads it but SAP can't find it. The shelf tag carries the
+   11-digit code WITH its leading 0. This puts the zeros back:
+     10 digits  -> 0 + code (shelf-tag form), or 00 + code when that makes a
+                   valid 12-digit UPC
+     11 digits, not starting with 0, where 0 + code is a valid UPC -> 0 + code
+                   (a UPC that lost its 0), unless the 11 digits are a code
+                   proven by a real scan
+   Everything else is returned unchanged (12/13-digit codes, PLUs). Used when
+   the Sheet DB is pulled and every time a barcode is drawn. */
+function upcCheckDigit(d11){
+  let s = 0;
+  for(let i = 0; i < 11; i++) s += (+d11[i]) * (i % 2 === 0 ? 3 : 1);
+  return String((10 - s % 10) % 10);
+}
+function upcValid(d12){ return /^\d{12}$/.test(d12) && upcCheckDigit(d12.slice(0, 11)) === d12[11]; }
+function bcRestoreZeros(code){
+  const c = String(code == null ? "" : code).replace(/\s+/g, "");
+  if(/^\d{10}$/.test(c)) return upcValid("00" + c) ? "00" + c : "0" + c;
+  if(/^\d{11}$/.test(c) && c[0] !== "0" && upcValid("0" + c)){
+    try{ if(typeof codeIsConfirmed === "function" && codeIsConfirmed(c)) return c; }catch(e){}
+    return "0" + c;
+  }
+  return c;
+}
+function scanCode(code){ return bcRestoreZeros(code); }
 /* Draw the CODE128 strips that appear on compact result cards, so an item can
    be scanned straight off the search list without opening the form. */
 function barcodeFmt(code){
@@ -5983,6 +6052,7 @@ function barcodeFmt(code){
 }
 function drawBc(target, code, opts){
   if(typeof JsBarcode === "undefined") return false;
+  code = scanCode(code);                       // v152: put back lost leading zeros
   const fmts = barcodeFmt(code);
   for(const f of fmts){ try{ JsBarcode(target, code, Object.assign({format:f}, opts)); return true; }catch(e){} }
   return false;
@@ -6249,6 +6319,10 @@ function openManualPrefilled(c){
     _mResetKey  = _isBiBc ? _code : (_isBiPlu ? _plu : "");
     const _rb = document.getElementById("mReset");
     if(_rb) _rb.classList.toggle("hidden", !_mResetKind);
+    // v152: which entry this form is editing, for Delete / Mark
+    _mEditKind = _code ? "bc" : (_plu ? "plu" : "");
+    _mEditKey  = _code ? _code.replace(/\D/g,"") : (_plu ? _plu.replace(/\D/g,"") : "");
+    mExtraRender();
   }
   { const st=document.getElementById("mStore"); if(st){ st.checked = !!(c && c.store && c.store !== "NO"); syncStoreSeg(); } }
   mSetFlags(c ? flagOf(c.sbar) : false, c ? flagOf(c.deck) : false);
@@ -6367,6 +6441,7 @@ function renderBarcode(code){
     fail.textContent = "No barcode or PLU stored for this item.";
     return;
   }
+  code = scanCode(code);                       // v152: put back lost leading zeros
   // Pick the right symbology so a handheld scanner reads the same number
   let formats;
   if(/^\d{13}$/.test(code))      formats = ["EAN13","CODE128"];
@@ -6399,7 +6474,7 @@ document.getElementById("dTrack").addEventListener("scroll", ()=>{
 /* A big, scannable version of a stored barcode — so a scrap line (current OR
    saved) can be scanned straight off the phone with a handheld reader. */
 function showBarcodeView(code, name){
-  const c = String(code || "").trim();
+  const c = scanCode(String(code || "").trim());   // v152: put back lost leading zeros
   if(!c) return;
   document.getElementById("bcViewName").textContent = name || "";
   document.getElementById("bcViewNum").textContent = c;
@@ -7159,7 +7234,7 @@ let rec = null, micOn = false, heardText = "";
 let micMode = "scrap";
 /* Single source of truth for the build number. Bump on EVERY change so the
    About screen always tells the user whether they're on the latest. */
-const APP_VERSION = "v151.8";
+const APP_VERSION = "v152";
 /* ---- tap vs hold ----
    A produce room is loud, so the short press stays exactly as it was: one
    burst, one commit, nothing running while a forklift goes past. Holding is
@@ -7775,6 +7850,7 @@ document.getElementById("fabAdd").addEventListener("click", ()=>{
   setManualUnit(unit() === "kg");     // start on whatever Settings weighs in
   document.getElementById("mSave").textContent = "Add item";
   document.getElementById("mPluDrop").classList.add("hidden");
+  _mEditKind = ""; _mEditKey = ""; mExtraRender();   // v152: a new item has nothing to delete
   renderMFormBarcode();
   manOverlay.classList.remove("hidden");
   document.body.style.overflow = "hidden";
@@ -7903,8 +7979,105 @@ document.getElementById("mSave").addEventListener("click", ()=>{
 
 async function dbDelete(kind, key){
   if(!proxyUrl()) return;
-  try{ await callProxy({ action:"dbDelete", kind, key:String(key||"") }); }catch(e){}
+  key = String(key||"");
+  if(!navigator.onLine){ queueDbOp({ op:"delete", kind, key }); return; }   // v152: wait, don't drop
+  try{ await callProxy({ action:"dbDelete", kind, key }); }catch(e){ queueDbOp({ op:"delete", kind, key }); }
 }
+async function dbMark(kind, key, mark, name, brand){
+  if(!proxyUrl()) return;
+  const it = { op:"mark", kind, key:String(key||""), mark:!!mark, name:name||"", brand:brand||"" };
+  if(!navigator.onLine){ queueDbOp(it); return; }
+  try{ await callProxy({ action:"dbMark", kind:it.kind, key:it.key, mark:it.mark, name:it.name, brand:it.brand }); }
+  catch(e){ queueDbOp(it); }
+}
+/* ---- v152: Delete / Mark in the Add-manually form ----
+   Built-in = ships inside the app: a PLU in the IFPS/store list, or a barcode in
+   the store list or the product catalogue (leading zeros ignored). Those can only
+   be MARKED (the Sheet row is tinted + "DELETE?" for the admin). Anything else in
+   the PLU / Barcode DB was added by someone and can be deleted from here. */
+let _mEditKind = "", _mEditKey = "";
+let _builtinBcSet = null, _builtinPluSet = null;
+function builtinBcSet(){
+  if(!_builtinBcSet){
+    _builtinBcSet = new Set();
+    (typeof STORE_ITEMS !== "undefined" ? STORE_ITEMS : []).forEach(x=>{ if(x && x.t === "bc" && x.k) _builtinBcSet.add(String(x.k).replace(/\D/g,"").replace(/^0+/,"")); });
+    CATALOG.forEach(c=>{ if(c.code) _builtinBcSet.add(String(c.code).replace(/\D/g,"").replace(/^0+/,"")); });
+  }
+  return _builtinBcSet;
+}
+function builtinPluSet(){
+  if(!_builtinPluSet){
+    _builtinPluSet = new Set(DEFAULT_PLU.map(p=>String(p.plu)));
+    (typeof STORE_ITEMS !== "undefined" ? STORE_ITEMS : []).forEach(x=>{ if(x && x.t === "plu" && x.k) _builtinPluSet.add(String(x.k)); });
+  }
+  return _builtinPluSet;
+}
+function isBuiltinKey(kind, key){
+  const k = String(key||"").replace(/\D/g,"");
+  if(!k) return false;
+  return kind === "plu" ? builtinPluSet().has(k) : builtinBcSet().has(k.replace(/^0+/,""));
+}
+// the DB map entry for a key, leading zeros ignored for barcodes
+function dbEntryKey(kind, key){
+  const k = String(key||"").replace(/\D/g,""); if(!k) return "";
+  const m = kind === "plu" ? dbPluMap() : dbBcMap();
+  if(m[k]) return k;
+  if(kind === "bc"){ const n = k.replace(/^0+/,""); for(const kk in m){ if(kk.replace(/^0+/,"") === n) return kk; } }
+  return "";
+}
+function mExtraRender(){
+  const box = document.getElementById("mExtra"); if(!box) return;
+  const del = document.getElementById("mDel"), mk = document.getElementById("mMark"), note = document.getElementById("mMarkNote");
+  if(!_mEditKind || !_mEditKey){ box.classList.add("hidden"); return; }
+  const bi = isBuiltinKey(_mEditKind, _mEditKey);
+  const ek = dbEntryKey(_mEditKind, _mEditKey);
+  const ownPlu = _mEditKind === "plu" && Array.isArray(PLU) && PLU.some(e=>e && String(e.plu) === _mEditKey);
+  const canDel = !bi && (ek || ownPlu);
+  const marked = bi && ek && !!String(((_mEditKind === "plu" ? dbPluMap() : dbBcMap())[ek] || {}).mark || "").trim();
+  del.classList.toggle("hidden", !canDel);
+  mk.classList.toggle("hidden", !bi);
+  note.classList.toggle("hidden", !bi);
+  mk.classList.toggle("on", !!marked);
+  mk.textContent = marked ? "Marked \u2713 \u2014 tap to unmark" : "Mark for the admin to delete";
+  box.classList.toggle("hidden", !(canDel || bi));
+}
+document.getElementById("mDel").addEventListener("click", ()=>{
+  const kind = _mEditKind, key = _mEditKey;
+  if(!kind || !key || isBuiltinKey(kind, key)) return;
+  const nm = (document.getElementById("mName").value || "").trim();
+  appConfirm("Delete permanently?",
+    (nm || "This item") + " \u00b7 " + (kind === "plu" ? "PLU " : "") + key + " \u00b7 removed on every phone",
+    "Yes", ()=>{
+      const ek = dbEntryKey(kind, key);
+      if(kind === "bc"){
+        const bm = dbBcMap(); if(ek && bm[ek]){ delete bm[ek]; try{ localStorage.setItem(KEY_DBBC, JSON.stringify(bm)); }catch(e){} }
+      } else {
+        const pm = dbPluMap(); if(ek && pm[ek]){ delete pm[ek]; try{ localStorage.setItem(KEY_DBPLU, JSON.stringify(pm)); }catch(e){} }
+        const keep = (PLU||[]).filter(e=>!(e && String(e.plu) === key));
+        if(keep.length && keep.length !== (PLU||[]).length) savePlu(keep);
+      }
+      dbDelete(kind, ek || key);
+      try{ applyStoreOverrides(); }catch(e){}
+      toast(navigator.onLine ? "Deleted" : "Deleted \u2014 will sync when online");
+      renderList(); closeManual();
+    }, { cancelLabel:"No", okClass:"stop" });
+});
+document.getElementById("mMark").addEventListener("click", ()=>{
+  const kind = _mEditKind, key = _mEditKey;
+  if(!kind || !key || !isBuiltinKey(kind, key)) return;
+  const map = kind === "plu" ? dbPluMap() : dbBcMap();
+  let ek = dbEntryKey(kind, key);
+  const was = !!(ek && String((map[ek]||{}).mark || "").trim());
+  const now = !was;
+  const nm = (document.getElementById("mName").value || "").trim();
+  const br = (document.getElementById("mBrand").value || "").trim();
+  if(!ek){ ek = key; map[ek] = { name:nm, brand:br }; }
+  map[ek].mark = now ? "DELETE?" : "";
+  try{ localStorage.setItem(kind === "plu" ? KEY_DBPLU : KEY_DBBC, JSON.stringify(map)); }catch(e){}
+  dbMark(kind, ek, now, nm, br);
+  mExtraRender();
+  toast(now ? "Marked for the admin" : "Unmarked");
+});
 document.getElementById("mReset").addEventListener("click", ()=>{
   if(!_mResetKind || !_mResetKey) return;
   if(!confirm("Reset this item to its built-in values? Your edits to it will be removed.")) return;
@@ -8093,7 +8266,7 @@ function renderRowBarcodes(){
   if(typeof JsBarcode !== "function") return;
   document.querySelectorAll("svg.s-bc[data-bccode]").forEach(svg=>{
     if(svg.dataset.done) return;
-    const c = svg.getAttribute("data-bccode");
+    const c = scanCode(svg.getAttribute("data-bccode"));   // v152: put back lost leading zeros
     const fmt = /^\d{13}$/.test(c) ? "EAN13" : /^\d{12}$/.test(c) ? "UPC"
               : /^\d{8}$/.test(c) ? "EAN8" : "CODE128";
     try{
@@ -10780,6 +10953,74 @@ document.getElementById("apAIPick").addEventListener("click", ()=>{
   closeAddPage(); aiGal.value=""; aiGal.click();
 });
 
+/* ---- v152: PDF + -- the supplier's own PDF --------------------------------
+   Pick the PDF (the phone's file picker shows Google Drive, Downloads, Gmail
+   attachments...). It's sent whole to the backend, which hands it to Gemini;
+   the digits come from the PDF's own text, not a photo, so it's the most
+   accurate route. Every page comes back in one go and is filed into the tab
+   you're on, exactly like a Prompt paste. Queued like Camera +, so a slow read
+   or a dropped signal retries instead of getting lost. */
+const PDF_MAX_BYTES = 10 * 1024 * 1024;
+const pdfPick = document.createElement("input");
+pdfPick.type = "file"; pdfPick.accept = "application/pdf,.pdf";
+pdfPick.addEventListener("change", e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  if(!/pdf$/i.test(f.type || "") && !/\.pdf$/i.test(f.name || "")) return toast("That isn't a PDF");
+  if(f.size > PDF_MAX_BYTES) return toast("That PDF is over 10 MB \u2014 too big to send");
+  if(!aiReady()) return;
+  const pk = (activeKind === "shipped") ? "shipped" : "shorted";
+  aiQ.push({ id:"aj" + (++aiSeq), file:f, pdf:true, how:"PDF", kind:pk, status:"queued", msg:"", retryable:true, tries:0 });
+  aiRenderQueue();
+  aiPump();
+});
+document.getElementById("apPdf").addEventListener("click", ()=>{
+  if(!aiReady()) return;
+  closeAddPage(); pdfPick.value = ""; pdfPick.click();
+});
+function fileToB64(f){
+  return new Promise((res, rej)=>{
+    const rd = new FileReader();
+    rd.onload = ()=>res(String(rd.result || "").replace(/^data:[^,]*,/, ""));
+    rd.onerror = ()=>rej(new Error("couldn't open the PDF"));
+    rd.readAsDataURL(f);
+  });
+}
+async function pdfRead1(file, kind, signal){
+  if(!aiReady()) return { status:"error", msg:"Needs setup or a signal", retryable:false };
+  let b64;
+  try{ b64 = await fileToB64(file); }
+  catch(err){ return { status:"error", msg:(err && err.message) || "couldn't open the PDF", retryable:false }; }
+  let resp;
+  try{ resp = await callProxy({ action:"pdfRead", pdf:b64, kind }, { timeoutMs: 180000, signal }); }
+  catch(err){
+    const em = String((err && err.message) || "");
+    const aborted = err && (err.name === "AbortError" || /abort/i.test(em));
+    try{ queueError("PDFREAD " + (aborted ? "timeout" : "fail") + " | " + (em ? em.slice(0,200) : "network error")); }catch(e){}
+    return { status: aborted ? "timeout" : "fail", msg: aborted ? "The PDF took too long" : (authMessage(err) || em || "network error"), retryable:true };
+  }
+  if(!resp || resp.ok === false){
+    const status = resp && resp.aiStatus;
+    let msg = "PDF read failed" + (status ? " (" + status + ")" : ""), retryable = true;
+    if(status === 429){ msg = "Reader quota used up for today"; retryable = false; }
+    else if(status === 400 || status === 401 || status === 403){ msg = "The PDF or the key wasn't accepted"; retryable = false; }
+    else if(resp && resp.error && /unknown action|handleSync|Scans/i.test(resp.error)){ msg = "Update the Sheet script to v113 first"; retryable = false; }
+    else if(resp && resp.error) msg = resp.error;
+    try{ queueError("PDFREAD fail | status=" + (status || "?") + ((resp && resp.error) ? " | " + String(resp.error).slice(0,200) : "")); }catch(e){}
+    return { status:"fail", msg, retryable };
+  }
+  if(typeof resp.text !== "string"){
+    // an old backend (v112) has no pdfRead -- the request falls through to the scan sync
+    return { status:"fail", msg:"Update the Sheet script to v113 first", retryable:false };
+  }
+  const pages = invPromptParse(resp.text);
+  if(!pages.length){
+    try{ queueError("PDFREAD noparse | " + String(resp.text || "").slice(0,160)); }catch(e){}
+    return { status:"noparse", msg:"Couldn't read a table out of the PDF", retryable:true };
+  }
+  return { status:"ok", pages, provider:"gemini" };
+}
+
 function aiReady(){
   if(!proxyUrl()){ toast("Finish setup in Settings first"); return false; }
   if(!navigator.onLine){ toast("Needs a signal \u2014 use Paste or the built-in reader"); return false; }
@@ -10977,13 +11218,21 @@ async function aiPump(){
   job.status = "reading"; job.msg = "";
   aiRenderQueue();
   let res;
-  try{ res = await aiRead1({ imageFile: job.file, how: job.how, signal: job.ctrl.signal }); }
+  try{ res = job.pdf ? await pdfRead1(job.file, job.kind, job.ctrl.signal)
+                     : await aiRead1({ imageFile: job.file, how: job.how, signal: job.ctrl.signal }); }
   catch(err){ res = { status:"error", msg:(err && err.message) || "error", retryable:true }; }
   if(job.cancelled){                       // user tapped x mid-read -> drop it silently
     const i = aiQ.indexOf(job); if(i >= 0) aiQ.splice(i, 1);
     aiRenderQueue(); aiBusy = false; aiPump(); return;
   }
-  if(res.status === "ok"){
+  if(res.status === "ok" && job.pdf){
+    const i = aiQ.indexOf(job); if(i >= 0) aiQ.splice(i, 1);
+    aiRenderQueue();
+    const r = invPromptApply(res.pages, job.kind, "PDF");
+    if(!r.pages) toast("No rows found in the PDF");
+    else toast("PDF \u00b7 " + r.pages + " page" + (r.pages === 1 ? "" : "s") + " \u00b7 " + r.rows + " rows" +
+               (r.bad ? " \u00b7 " + r.bad + " need a look" : ""));
+  }else if(res.status === "ok"){
     const i = aiQ.indexOf(job); if(i >= 0) aiQ.splice(i, 1);
     aiRenderQueue();
     ingestOrder(res.rows, res.head, res.shot, res.how, "", job.kind, res.provider);
@@ -11018,7 +11267,8 @@ function aiRenderQueue(){
   el.classList.remove("hidden");
   const n = mine.length;
   el.innerHTML = mine.map((j, idx)=>{
-    const label = "Photo " + (idx + 1) + (n > 1 ? " of " + n : "");
+    const label = j.pdf ? ("PDF \u00b7 " + (j.file && j.file.name ? j.file.name : "invoice"))
+                        : ("Photo " + (idx + 1) + (n > 1 ? " of " + n : ""));
     if(j.status === "reading")
       return '<div class="aiq-item reading"><div class="aiq-main"><div class="aiq-name">' + esc(label) + '</div>' +
              '<div class="ocr-bar indet"><i></i></div><div class="aiq-msg">Uploading\u2026</div></div>' +
@@ -11112,14 +11362,14 @@ function invPromptParse(text){
   invPromptBlocks(text).forEach(take);
   return pages;
 }
-function invPromptApply(pages, kind){
+function invPromptApply(pages, kind, how){
   let n = 0, rowsN = 0, bad = 0;
   pages.forEach(pg=>{
     const rows = (pg.rows || []).map(aiRowToRow).filter(r=>r.art && r.art !== "?" && r.desc.length > 1);
     if(!rows.length) return;
     const head = { inv:String(pg.inv || "").replace(/\D/g,""), date:String(pg.date || ""), cust:"",
                    page:String(pg.page || "").replace(/\D/g,""), pages:String(pg.of || pg.pages || "").replace(/\D/g,"") };
-    ingestOrder(rows, head, "", "Prompt", "", kind, "");
+    ingestOrder(rows, head, "", how || "Prompt", "", kind, how === "PDF" ? "gemini" : "");
     n++; rowsN += rows.length; bad += rows.filter(r=>!r.ok).length;
   });
   return { pages:n, rows:rowsN, bad };
@@ -11497,7 +11747,7 @@ function ingestOrder(rows, head, img, how, rawText, kind, prov){
       rows.length + " article numbers are already stored.\n\nReplace it, or Cancel to " +
       "keep what's there?");
     if(!replace){ renderOrder(); toast("Kept the page you had"); return; }
-    inv.pages = inv.pages.filter(p=>p.fp !== fp);
+    inv.pages = inv.pages.filter(p=>!(p.fp === fp && pageKind(p) === pk));   // v152: only this tab's copy
   }
   inv.pages.push({
     fp, id: "p" + Date.now(), page: head.page || String(pagesOfKind(inv, pk).length + 1),
@@ -11996,13 +12246,21 @@ function invStripForSync(list){
   }));
 }
 /* Fold the merged server board back into local orders, KEEPING our own photos
-   (the server copy has none). Shared tombstones drop anything deleted anywhere. */
+   (the server copy has none). Shared tombstones drop anything deleted anywhere.
+   v152: a local page the server doesn't have is KEPT unless the server says it
+   was deleted (tombstone). A server answer can come back short -- a half-written
+   board, or a phone reopened before its last paste synced -- and replacing the
+   local board with it wiped whole lists until the next poll put them back.
+   Returns how many local-only pages were kept, so the caller can send them up. */
+const INV_KEEP_LOCAL_MS = 60 * 24 * 60 * 60 * 1000;   // same window as the server's tombstones
+function invPageKey(p){ return pageKind(p) + "|" + p.fp; }
 function invMergeShared(shared){
-  if(!shared || !Array.isArray(shared.invoices)) return;
-  const localImg = {};   // "inv|fp" -> the photo we already hold locally
-  orders().forEach(iv=>(iv.pages||[]).forEach(p=>{ if(p.img) localImg[iv.inv + "|" + p.fp] = p.img; }));
+  if(!shared || !Array.isArray(shared.invoices)) return 0;
+  const local = orders();
+  const localImg = {};   // "inv|kind|fp" -> the photo we already hold locally
+  local.forEach(iv=>(iv.pages||[]).forEach(p=>{ if(p.img) localImg[iv.inv + "|" + invPageKey(p)] = p.img; }));
   const tInv = (shared.tombInv||{}), tPg = (shared.tombPg||{});
-  const out = [];
+  const out = [], byInv = {};
   shared.invoices.forEach(iv=>{
     // whole invoice deleted somewhere -- unless a page was re-added after the
     // delete (v151: same rule as the backend; this used to drop a re-read
@@ -12015,13 +12273,40 @@ function invMergeShared(shared){
     }).map(p=>({
       fp:p.fp, id:p.id, page:p.page, of:p.of||"",
       kind: (p.kind==="shipped")?"shipped":"shorted",
-      img: localImg[iv.inv + "|" + p.fp] || "",
+      img: localImg[iv.inv + "|" + invPageKey(p)] || "",
       rows:p.rows||[], ts:p.ts||0, src:p.src||""
     }));
-    if(pages.length) out.push({ inv:iv.inv, date:iv.date||"", dateGuess:!!iv.dateGuess, cust:iv.cust||"",
-                                day:iv.day||"", dayTs:iv.dayTs||0, pages });
+    if(pages.length){
+      const o = { inv:iv.inv, date:iv.date||"", dateGuess:!!iv.dateGuess, cust:iv.cust||"",
+                  day:iv.day||"", dayTs:iv.dayTs||0, pages };
+      out.push(o); byInv[iv.inv] = o;
+    }
   });
+  // v152: keep what only this phone has, unless it was deleted somewhere
+  let kept = 0;
+  const cutoff = Date.now() - INV_KEEP_LOCAL_MS;
+  local.forEach(iv=>{
+    const ti = tInv[iv.inv];
+    (iv.pages||[]).forEach(p=>{
+      if(!p || !p.fp) return;
+      const ts = p.ts||0;
+      if(ts < cutoff) return;
+      if(ti != null && ts <= ti) return;                       // invoice deleted / archived after this page
+      const tt = tPg[iv.inv + "|" + p.fp];
+      if(tt != null && ts <= tt) return;                       // page deleted
+      let o = byInv[iv.inv];
+      if(o && o.pages.some(q=>invPageKey(q) === invPageKey(p))) return;   // server has it
+      if(!o){
+        o = { inv:iv.inv, date:iv.date||"", dateGuess:!!iv.dateGuess, cust:iv.cust||"",
+              day:iv.day||"", dayTs:iv.dayTs||0, pages:[] };
+        out.push(o); byInv[iv.inv] = o;
+      }
+      o.pages.push(p); kept++;
+    });
+  });
+  if(kept) out.forEach(o=>o.pages.sort((a,b)=>(parseInt(a.page,10)||0) - (parseInt(b.page,10)||0)));
   saveOrders(out);
+  return kept;
 }
 async function invSync(manual){
   if(invSyncing){ invSyncAgain = true; return; }        // v150: run again once this one lands
@@ -12066,8 +12351,9 @@ async function invPull(){
     const d = await callProxy({ action:"invoicesGet" });
     if(invGen !== gen0 || invDirty || invSyncing) return;      // v150: a local edit landed meanwhile
     if(d && d.ok && d.state && Array.isArray(d.state.invoices)){
-      invMergeShared(d.state);
+      const kept = invMergeShared(d.state);
       if(document.getElementById("view-order").classList.contains("active")) renderOrder();
+      if(kept) invMarkDirty();                                 // v152: send up what the server was missing
     }
   }catch(e){ /* offline / not approved yet — the local board keeps working */ }
 }
