@@ -1262,6 +1262,7 @@
     overflow:hidden;position:relative;
     transition:width .34s cubic-bezier(.22,.61,.36,1),border-radius .34s,border-color .2s}
   .rk-addbar:not(.open){background:var(--ok);border-color:var(--ok)}   /* v155.1: green + */
+  .lock-keylink[hidden]{display:none}
   .lock-keylink{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;margin-top:12px;cursor:pointer}
   .lock-keyform[hidden]{display:none}
   .invkey-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:9px 12px;
@@ -1270,6 +1271,9 @@
   .invkey-bar button{border:1px solid var(--line);background:var(--surface-2);color:var(--paper);border-radius:9px;padding:6px 10px;font-size:12px;cursor:pointer}
   .inv-syncnote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:9px 12px;
     border:1px solid #E0A43B;border-radius:12px;background:rgba(224,164,59,.10);font-size:13px;color:var(--paper)}
+  .inv-syncnote:has(.inv-sn-key){flex-direction:column;align-items:stretch}
+  .inv-sn-key{display:flex;gap:8px;margin-top:8px}
+  .inv-sn-key input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--paper);font-size:15px}
   .inv-syncnote button{border:1px solid #E0A43B;background:none;color:var(--paper);border-radius:9px;padding:6px 10px;font-size:12px;cursor:pointer;flex:none}
   body.invkey #sections, body.invkey #hoKebab, body.invkey #hoNav, body.invkey #nav-claims{display:none !important}
   .rk-addbar:not(.open) .rk-fab,.rk-addbar:not(.open) .rk-fabcount{color:#fff}
@@ -2318,7 +2322,7 @@
     <button class="btn btn-primary" id="lockGo">Open</button>
   </div>
   <!-- v155.1: a person's invoice upload key opens the Invoice screen only, on any computer -->
-  <button type="button" class="lock-keylink" id="lockKeyLink">Upload invoices with a key</button>
+  <button type="button" class="lock-keylink" id="lockKeyLink" hidden>Upload invoices with a key</button>
   <div class="lock-form lock-keyform" id="lockKeyForm" hidden>
     <input id="lockKeyIn" placeholder="Invoice key" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
     <button class="btn btn-primary" id="lockKeyGo">Open invoices</button>
@@ -5435,6 +5439,19 @@ async function bootLock(){
   }
 }
 
+/* v155.1: the key option is for work computers -- it shows only on a computer
+   (mouse + wide screen) or when the address ends in ?invoice; phones never see it. */
+(function(){
+  let want = false;
+  try{
+    const u = new URL(location.href);
+    want = u.searchParams.has("invoice") || (matchMedia("(hover: hover) and (pointer: fine)").matches && innerWidth >= 900);
+    if(u.searchParams.has("invoice")){
+      const f = document.getElementById("lockKeyForm"); if(f) f.hidden = false;
+    }
+  }catch(e){}
+  const l = document.getElementById("lockKeyLink"); if(l) l.hidden = !want;
+})();
 document.getElementById("lockKeyLink").addEventListener("click", ()=>{
   const f = document.getElementById("lockKeyForm"); if(!f) return;
   f.hidden = !f.hidden;
@@ -5646,6 +5663,10 @@ function secret(){ return localStorage.getItem(KEY_SECRET) || ""; }
    closing the tab signs out; the 2 h idle lock applies too. */
 const KEY_INVKEY = "label_invkey_s";
 const INV_KEY_OK = { unlock:1, hello:1, invoicesGet:1, invoicesSync:1, pdfRead:1, aiRead:1 };
+const KEY_INVKEY_DEV = "label_invkey_dev_v1";
+const INV_SEND_ACTIONS = { invoicesGet:1, invoicesSync:1, pdfRead:1, aiRead:1 };
+function invDevKey(){ try{ return localStorage.getItem(KEY_INVKEY_DEV) || ""; }catch(e){ return ""; } }
+function invDevKeySet(k){ try{ if(k) localStorage.setItem(KEY_INVKEY_DEV, k); else localStorage.removeItem(KEY_INVKEY_DEV); }catch(e){} }
 function invKeyGet(){ try{ const o = JSON.parse(sessionStorage.getItem(KEY_INVKEY)||"null"); return (o && o.key) ? o : null; }catch(e){ return null; } }
 function invKeySet(o){ try{ if(o) sessionStorage.setItem(KEY_INVKEY, JSON.stringify(o)); else sessionStorage.removeItem(KEY_INVKEY); }catch(e){} }
 async function invKeyCheck(key){
@@ -5682,6 +5703,10 @@ async function callProxy(payload, opts){
   if(ik){
     if(!INV_KEY_OK[payload.action]) throw AuthError("Invoice key: invoices only", "INVONLY");
     payload.invKey = ik.key; payload.deviceName = ik.name + " (invoice key)";
+  } else if(INV_SEND_ACTIONS[payload.action]){
+    // a normal login that can't write (no shared secret / not approved): invoices
+    // go with the invoice key typed into the "Not shared yet" box, kept on this browser
+    const dk = invDevKey(); if(dk) payload.invKey = dk;
   }
   const ctrl = new AbortController();
   // Vision reads legitimately take far longer than a sync write, so the caller
@@ -12932,13 +12957,13 @@ async function invSync(manual){
 let invSyncErr = null, invRetryT = null;
 function invSyncReason(err){
   const c = err && err.code;
-  if(c === "SECRET" || c === "NOSECRET") return "this browser doesn't have the Sheet's shared secret. Use an invoice key (sign out \u2192 \u201cUpload invoices with a key\u201d) or set the secret in Settings.";
-  if(c === "PENDING" || c === "NODEVICE") return "this device isn't approved in the Devices tab. Use an invoice key instead.";
-  if(c === "BADKEY") return "the invoice key was turned off. Sign out and use a working key.";
+  if(c === "SECRET" || c === "NOSECRET" || c === "PENDING" || c === "NODEVICE") return "this browser isn't allowed to send invoices. Type the invoice key to send them:";
+  if(c === "BADKEY") return "that invoice key isn't working (wrong or turned off). Type the current one:";
   if(c === "INVONLY") return "this key can only send invoices.";
   if(!navigator.onLine) return "no signal \u2014 it sends when you're back online.";
   return "couldn't reach the Sheet (" + String((err && err.message) || "error").slice(0,60) + "). Retrying\u2026";
 }
+function invSyncNeedsKey(){ const c = invSyncErr && invSyncErr.code; return !invKeyGet() && /^(SECRET|NOSECRET|PENDING|NODEVICE|BADKEY)$/.test(c||""); }
 function invSyncFail(err){
   const now = Date.now();
   invSyncErr = { code:(err && err.code) || "", msg:String((err && err.message) || err || "?").slice(0,120),
@@ -12957,6 +12982,15 @@ function invSyncNoteRender(){
   const el = document.getElementById("invSyncNote"); if(!el) return;
   if(!(invDirty && invSyncErr)){ el.hidden = true; el.innerHTML = ""; return; }
   el.hidden = false;
+  if(invSyncNeedsKey()){
+    if(invSyncErr.code === "BADKEY") invDevKeySet("");
+    el.innerHTML = '<div class="inv-sn-txt"><b>Not shared yet:</b> ' + esc(invSyncErr.why) + '</div>' +
+      '<div class="inv-sn-key"><input id="invSyncKey" placeholder="Invoice key" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="invSyncKeyGo">Send</button></div>';
+    const go = ()=>{ const v = (document.getElementById("invSyncKey").value||"").trim(); if(!v) return; invDevKeySet(v); invSyncErr = null; invSyncNoteRender(); invSync(true); };
+    document.getElementById("invSyncKeyGo").onclick = go;
+    document.getElementById("invSyncKey").onkeydown = e=>{ if(e.key === "Enter") go(); };
+    return;
+  }
   el.innerHTML = '<span><b>Not shared yet:</b> ' + esc(invSyncErr.why) + '</span><button type="button" id="invSyncRetry">Retry</button>';
   const b = document.getElementById("invSyncRetry"); if(b) b.onclick = ()=>invSync(true);
 }
