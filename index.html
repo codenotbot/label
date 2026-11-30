@@ -1261,7 +1261,17 @@
     border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.42);display:flex;align-items:center;
     overflow:hidden;position:relative;
     transition:width .34s cubic-bezier(.22,.61,.36,1),border-radius .34s,border-color .2s}
-  .rk-addbar:not(.open){background:var(--laser);border-color:var(--laser)}
+  .rk-addbar:not(.open){background:var(--ok);border-color:var(--ok)}   /* v155.1: green + */
+  .lock-keylink{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;margin-top:12px;cursor:pointer}
+  .lock-keyform[hidden]{display:none}
+  .invkey-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:9px 12px;
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13px;color:var(--paper)}
+  .invkey-bar[hidden],.inv-syncnote[hidden]{display:none}
+  .invkey-bar button{border:1px solid var(--line);background:var(--surface-2);color:var(--paper);border-radius:9px;padding:6px 10px;font-size:12px;cursor:pointer}
+  .inv-syncnote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:9px 12px;
+    border:1px solid #E0A43B;border-radius:12px;background:rgba(224,164,59,.10);font-size:13px;color:var(--paper)}
+  .inv-syncnote button{border:1px solid #E0A43B;background:none;color:var(--paper);border-radius:9px;padding:6px 10px;font-size:12px;cursor:pointer;flex:none}
+  body.invkey #sections, body.invkey #hoKebab, body.invkey #hoNav, body.invkey #nav-claims{display:none !important}
   .rk-addbar:not(.open) .rk-fab,.rk-addbar:not(.open) .rk-fabcount{color:#fff}
   .rk-addbar.open{width:100%;border-radius:16px;border-color:var(--laser)}
   .rk-addbar.rk-nosnap{transition:none}
@@ -1276,6 +1286,8 @@
   .rk-addbar.open .rk-fab{display:none}
   .rk-fabmag{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
   .rk-fab.rk-has .rk-fabmag{width:14px;height:14px;opacity:.7;margin-bottom:1px}
+  .rk-fabmag.rk-fabplus{width:26px;height:26px;stroke-width:1.6}   /* v155: + like the other tabs' add button */
+  .rk-fab.rk-has .rk-fabmag.rk-fabplus{width:16px;height:16px;stroke-width:2.2}
   .rk-fabcount{font-family:var(--mono);font-size:12px;font-weight:700;line-height:1;color:var(--paper)}
   .rk-addbar.rk-offline.open .rk-fabcount{color:#E0A43B}
   /* v145: quick-add row rebuilt. The text box is the ONLY flexible item and may
@@ -1335,6 +1347,22 @@
   .rk-topt .tick{margin-left:auto;color:var(--laser);opacity:0}
   .rk-topt.sel .tick{opacity:1}
   .rk-topt .tick svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.6}
+  /* v155: segmented rows -- table | H | W, divided like the Items|Unclaimed|Mine strip */
+  .rk-tsheet{width:min(340px,calc(100% - 32px))}
+  .rk-tsheet-list{max-height:56vh}
+  .rk-trow{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--line)}
+  .rk-trow:last-child{border-bottom:0}
+  .rk-trow.rk-trun{grid-template-columns:1fr 54px 54px}
+  .rk-trow .rk-topt{border-bottom:0;min-height:50px;padding:0 12px;gap:10px;min-width:0}
+  .rk-trow .rk-topt>div{min-width:0}
+  .rk-trow .rk-topt .tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rk-trow .rk-topt .tick{flex:none}
+  .rk-tend{border:0;border-left:1px solid var(--line);background:none;cursor:pointer;min-height:50px;
+    font-family:var(--mono);font-size:16px;font-weight:800;color:var(--ec);padding:0;
+    -webkit-tap-highlight-color:transparent}
+  .rk-tend:active{background:var(--surface-2)}
+  .rk-tend.sel{background:color-mix(in srgb,var(--ec) 22%,transparent);color:var(--paper)}
+  .rk-plusglyph .rk-pend{font-size:.62em;font-weight:800;margin-left:1px;vertical-align:super;line-height:0}
   /* ---- v127: badges under name, divider, top counters, typing mode ---- */
   .rk-bdgs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:1px}
   .rk-bdgs .nm-bdg{margin:0}
@@ -1362,6 +1390,9 @@
   .rk-strip .rk-sy{flex-direction:row;align-items:center;justify-content:flex-end;gap:6px;color:var(--ok)}
   .rk-strip .rk-sy svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
   .rk-strip .rk-sy .rk-lab{margin:0;text-align:right;max-width:130px}
+  .rk-strip .rk-sy .rk-stamp{display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:1.05}
+  .rk-strip .rk-sy .rk-stamp b{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--paper);white-space:nowrap}
+  .rk-strip .rk-sy .rk-stamp small{font-size:9px;color:var(--muted);white-space:nowrap}
   .rk-strip .rk-seg{cursor:pointer;position:relative;transition:background .15s}
   .rk-strip .rk-seg:active{background:var(--surface-2)}
   .rk-strip .rk-seg.on{background:var(--surface-2)}
@@ -2260,7 +2291,7 @@
        older one is still alive it hands Chrome the OLD manifest — no id, still
        called "Label" — so Chrome keeps recognising the app it already has. A
        different URL is a different cache entry, so this one cannot be stale. -->
-  <link rel="manifest" href="./manifest.json?v=154">
+  <link rel="manifest" href="./manifest.json?v=155.1">
   <meta name="theme-color" content="#14171A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2285,6 +2316,12 @@
     <input id="lockPass" type="password" placeholder="Password" autocomplete="current-password"
            enterkeyhint="go" autocapitalize="off" autocorrect="off">
     <button class="btn btn-primary" id="lockGo">Open</button>
+  </div>
+  <!-- v155.1: a person's invoice upload key opens the Invoice screen only, on any computer -->
+  <button type="button" class="lock-keylink" id="lockKeyLink">Upload invoices with a key</button>
+  <div class="lock-form lock-keyform" id="lockKeyForm" hidden>
+    <input id="lockKeyIn" placeholder="Invoice key" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button class="btn btn-primary" id="lockKeyGo">Open invoices</button>
   </div>
   <p class="lock-note" id="lockNote"></p>
   <p class="lock-greet" id="lockGreet"></p>
@@ -2553,6 +2590,8 @@
       </div>
     </div>
     <div class="tabpanel">
+      <div class="invkey-bar" id="invKeyBar" hidden><span>Invoice upload &middot; <b id="invKeyWho"></b></span><button type="button" id="invKeyOut">Sign out</button></div>
+      <div class="inv-syncnote" id="invSyncNote" hidden></div>
       <div id="aiQueue" class="aiq hidden"></div>
       <div id="ordVerdict"></div>
       <div id="ordBody"></div>
@@ -2844,7 +2883,7 @@
 
       <div class="rk-addbar" id="rkAddbar">
         <button class="rk-fab" id="rkFab" type="button" aria-label="Add or search items">
-          <svg class="rk-fabmag" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+          <svg class="rk-fabmag rk-fabplus" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
         </button>
         <div class="rk-abinner">
           <button class="rk-plus" id="rkPlus" type="button" aria-label="Pick a table">
@@ -4406,6 +4445,7 @@ function setSection(s){
 }
 
 function showView(name){
+  if(document.body.classList.contains("invkey") && name !== "order") name = "order";   // v155.1: invoice key sees invoices only
   // Bring the header pill + bottom nav in line with the view being opened.
   // Settings has no section, so it leaves the current one highlighted.
   const sec = VIEW_SECTION[name];
@@ -4448,7 +4488,7 @@ function showView(name){
       setTimeout(()=>b.classList.remove("armed"), 1400);
     }
   }
-  if(name==="order"){ renderOrder(); aiRenderQueue(); invPull(); invStartPoll(); }
+  if(name==="order"){ renderOrder(); aiRenderQueue(); if(invDirty) invSync(false); else invPull(); invStartPoll(); invSyncNoteRender(); }
   if(name==="picklist"){ const s=document.getElementById("plSearch"); if(s) s.value=""; renderPickList(); plPull(); plStartPoll(); dbAutoRefresh(false); }
   if(name==="claims") renderClaims();
   if(name==="settings"){
@@ -5064,6 +5104,7 @@ setInterval(()=>{
 async function openApp(){
   touchSeen();
   markLive();
+  setTimeout(()=>{ try{ invBgRefresh(true); }catch(e){} }, 2500);   // v155.1: new invoices from other phones
   const l = document.getElementById("lockScreen");
   l.classList.add("hidden");
   l.classList.remove("checking", "spinning", "big");
@@ -5343,6 +5384,18 @@ async function tryUnlock(pass){
 
 async function bootLock(){
   try{ document.getElementById("lockSub").textContent = rotLine(BOOT_LINES, "boot"); }catch(e){}
+  // v155.1: an invoice-key session in this tab
+  const _ik = invKeyGet();
+  if(_ik){
+    if(idleTooLong()){ invKeySet(null); return showLock("Signed out after 2 hours idle."); }
+    if(navigator.onLine){
+      try{
+        const d = await invKeyCheck(_ik.key);
+        if(!d || !d.ok){ invKeySet(null); return showLock((d && d.error) || "That invoice key isn't working."); }
+      }catch(e){ /* unreachable: open anyway, invoices sync later */ }
+    }
+    invKeyEnter(); return openApp();
+  }
   const remembered = localStorage.getItem(KEY_UNLOCK);
   // v152: only the idle clock decides (2 h). A close/reopen inside that window
   // opens straight away -- Android killing the app in the background used to
@@ -5382,6 +5435,30 @@ async function bootLock(){
   }
 }
 
+document.getElementById("lockKeyLink").addEventListener("click", ()=>{
+  const f = document.getElementById("lockKeyForm"); if(!f) return;
+  f.hidden = !f.hidden;
+  if(!f.hidden) setTimeout(()=>document.getElementById("lockKeyIn").focus(), 30);
+});
+async function lockKeyGo(){
+  const key = (document.getElementById("lockKeyIn").value || "").trim();
+  const note = document.getElementById("lockNote");
+  if(!key) return;
+  if(!navigator.onLine){ note.textContent = "Needs a signal to check the key."; return; }
+  note.classList.remove("bad"); note.textContent = "Checking\u2026";
+  try{
+    const d = await invKeyCheck(key);
+    if(d && d.ok){
+      invKeySet({ key, name: d.name || "Invoice key" });
+      touchSeen(); note.textContent = "";
+      invKeyEnter(); openApp();
+      setTimeout(()=>{ try{ invPull(); }catch(e){} }, 300);
+    } else { note.textContent = (d && d.error) || "That invoice key isn't right."; note.classList.add("bad"); }
+  }catch(e){ note.textContent = "Couldn't connect. Try again."; note.classList.add("bad"); }
+}
+document.getElementById("lockKeyGo").addEventListener("click", lockKeyGo);
+document.getElementById("lockKeyIn").addEventListener("keydown", e=>{ if(e.key === "Enter") lockKeyGo(); });
+document.getElementById("invKeyOut").addEventListener("click", invKeyOut);
 document.getElementById("lockGo").addEventListener("click", async ()=>{
   const p = document.getElementById("lockPass").value;
   if(!p) return;
@@ -5562,6 +5639,28 @@ function setDeviceName(name){
   try{ localStorage.setItem(KEY_DEVICE, JSON.stringify(d)); }catch(e){}
 }
 function secret(){ return localStorage.getItem(KEY_SECRET) || ""; }
+/* ---- v155.1 INVOICE UPLOAD KEY ----
+   A person's key (Sheet: CatCaddy -> New invoice upload key..., "Invoice Keys"
+   tab) opens ONLY the Invoice screen on any browser -- a shared work computer --
+   with no device approval and no shared secret. Kept in sessionStorage, so
+   closing the tab signs out; the 2 h idle lock applies too. */
+const KEY_INVKEY = "label_invkey_s";
+const INV_KEY_OK = { unlock:1, hello:1, invoicesGet:1, invoicesSync:1, pdfRead:1, aiRead:1 };
+function invKeyGet(){ try{ const o = JSON.parse(sessionStorage.getItem(KEY_INVKEY)||"null"); return (o && o.key) ? o : null; }catch(e){ return null; } }
+function invKeySet(o){ try{ if(o) sessionStorage.setItem(KEY_INVKEY, JSON.stringify(o)); else sessionStorage.removeItem(KEY_INVKEY); }catch(e){} }
+async function invKeyCheck(key){
+  const r = await fetch(proxyUrl(), { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+    body: JSON.stringify({ action:"unlock", invKey:key, deviceId:deviceInfo().id }) });
+  return await r.json();
+}
+function invKeyEnter(){
+  const ik = invKeyGet(); if(!ik) return;
+  document.body.classList.add("invkey");
+  const bar = document.getElementById("invKeyBar"); if(bar) bar.hidden = false;
+  const who = document.getElementById("invKeyWho"); if(who) who.textContent = ik.name || "";
+  try{ setSection("inv"); showView("order"); }catch(e){}
+}
+function invKeyOut(){ invKeySet(null); try{ localStorage.removeItem(KEY_SEEN); }catch(e){} location.reload(); }
 
 /* Thrown when the script says "I know who you are, you're just not allowed
    yet" — deliberately distinct, so callers can keep the work queued instead of
@@ -5578,6 +5677,12 @@ async function callProxy(payload, opts){
   payload = Object.assign({}, payload, {
     secret: secret(), deviceId: dev.id, deviceName: dev.name
   });
+  // v155.1: invoice-key mode -- only invoice actions leave this browser, with the key
+  const ik = invKeyGet();
+  if(ik){
+    if(!INV_KEY_OK[payload.action]) throw AuthError("Invoice key: invoices only", "INVONLY");
+    payload.invKey = ik.key; payload.deviceName = ik.name + " (invoice key)";
+  }
   const ctrl = new AbortController();
   // Vision reads legitimately take far longer than a sync write, so the caller
   // can raise the ceiling via opts.timeoutMs. Default stays short so a dead
@@ -6602,7 +6707,7 @@ const KEY_SALES = "label_flyer_v2";
 let weeks = [], salesTs = 0, activeWeek = 0;
 try{
   const s = JSON.parse(localStorage.getItem(KEY_SALES) || "{}");
-  weeks = s.weeks || []; salesTs = s.ts || 0;
+  weeks = flyerTabs(s.weeks || []); salesTs = s.ts || 0;
   activeWeek = defaultWeekIndex();
 }catch(e){}
 
@@ -6620,20 +6725,66 @@ function nextFlyerDay(){
     : d.toLocaleDateString(undefined, { weekday:"long", month:"short", day:"numeric" });
 }
 
-function defaultWeekIndex(){
-  // "This week" = the flyer whose run dates contain today. Flipp flips its own
-  // primary flag to NEXT week the moment that flyer posts early, so trust dates.
-  const today = new Date(); today.setHours(0,0,0,0);
-  const parse = s => { const x = String(s).slice(0,10).split("-"); return new Date(+x[0], (+x[1])-1, +x[2]); };
-  for(let i=0;i<weeks.length;i++){
-    const w = weeks[i];
-    if(w && w.from && w.to){
-      const a = parse(w.from), b = parse(w.to);
-      if(!isNaN(a) && !isNaN(b) && today >= a && today <= b) return i;
-    }
-  }
-  let i = weeks.findIndex(w=>w.primary); if(i<0) i = weeks.findIndex(w=>w.current);
-  return Math.max(0, i);
+/* v155: exactly two tabs by the Thu-Wed flyer week. "This week" = every flyer
+   running this week folded into one list (a special/insert flyer used to steal
+   "This week" and push the real weekly flyer to "Ends Dec 2"); "Next week" = the
+   flyers starting next Thursday (posted around Tuesday). SAME rules as
+   flyerGroup_ in the Sheet script -- keep them identical. Runs on cached data
+   too, so a Thursday rollover regroups without a refresh. */
+function flyerYmdAdd(ymd, n){ const p = String(ymd).slice(0,10).split("-"); return new Date(Date.UTC(+p[0], +p[1]-1, +p[2]+n)).toISOString().slice(0,10); }
+function flyerDow(ymd){ const p = String(ymd).slice(0,10).split("-"); return new Date(Date.UTC(+p[0], +p[1]-1, +p[2])).getUTCDay(); }
+function flyerGroup(list, today){
+  const w0 = flyerYmdAdd(today, -((flyerDow(today) - 4 + 7) % 7));   // Thursday on/before today
+  const w1 = flyerYmdAdd(w0, 7), w2 = flyerYmdAdd(w0, 14);
+  const thisW = [], nextW = [];
+  (list||[]).forEach(w=>{
+    if(!w) return;
+    const f = String(w.fromD || w.from || "").slice(0,10), t = String(w.toD || w.to || "").slice(0,10);
+    if(!f || !t) return;
+    if(f <= today && t >= today) thisW.push(w);
+    else if(f > today && f < w1) thisW.push(w);
+    else if(f >= w1 && f < w2) nextW.push(w);
+  });
+  const fold = (ws, label, primary)=>{
+    if(!ws.length) return null;
+    ws = ws.slice().sort((a,b)=>(b.items||[]).length - (a.items||[]).length);
+    const main = ws[0], seen = {}, items = [];
+    ws.forEach(w=>(w.items||[]).forEach(it=>{
+      const key = String(it && it.name || "").toLowerCase().replace(/\s+/g," ").trim();
+      if(!key || seen[key]) return;
+      seen[key] = 1; items.push(it);
+    }));
+    return { id:main.id, name:main.name||"", from:main.from, to:main.to,
+             fromD:String(main.fromD||main.from||"").slice(0,10), toD:String(main.toD||main.to||"").slice(0,10),
+             current:primary, primary, label, count:items.length, items, parts:ws.length, grouped:true };
+  };
+  const out = [];
+  const a = fold(thisW, "This week", true), b = fold(nextW, "Next week", false);
+  if(a) out.push(a);
+  if(b) out.push(b);
+  return out;
+}
+/* weeks[0] is always "This week", weeks[1] (when posted) "Next week" -- the ghost
+   Next-week tab below relies on that. */
+function flyerTabs(list){
+  const g = flyerGroup(list, ymdLocal(new Date()));
+  if(g.length && g[0].label !== "This week") g.unshift({ label:"This week", items:[], count:0, from:"", to:"", grouped:true, empty:true });
+  return g;
+}
+function defaultWeekIndex(){ return 0; }
+/* v155 probe: when the flyer list isn't the plain one-weekly-flyer-per-week shape,
+   write one FLYER row (once a day per shape) so we can see what came in. */
+function flyerProbe(raw, grouped){
+  try{
+    if(!Array.isArray(raw) || !raw.length) return;
+    const odd = raw.length > 2 || (grouped||[]).some(w=>(w.parts||1) > 1);
+    if(!odd) return;
+    const line = raw.map(f=>(f.name||"?") + " " + f.from + ".." + f.to + " (" + f.count + ")").join("; ");
+    const key = ymdLocal(new Date()) + "|" + line;
+    if(localStorage.getItem("label_flyer_probe") === key) return;
+    localStorage.setItem("label_flyer_probe", key);
+    queueError(("FLYER " + raw.length + " flyers | " + line).slice(0, 790));
+  }catch(e){}
 }
 function currentWeekItems(){
   return (weeks[activeWeek] && weeks[activeWeek].items) || [];
@@ -6722,7 +6873,8 @@ async function refreshSales(){
   try{
     const d = await callProxy({ action:"flyer" });
     if(!d || !d.ok) throw new Error((d && d.error) || "no reply");
-    weeks = d.weeks || [];
+    weeks = flyerTabs(d.weeks || []);
+    flyerProbe(d.flyers, weeks);
     salesTs = Date.now();
     activeWeek = defaultWeekIndex();
     try{
@@ -7285,7 +7437,7 @@ let rec = null, micOn = false, heardText = "";
 let micMode = "scrap";
 /* Single source of truth for the build number. Bump on EVERY change so the
    About screen always tells the user whether they're on the latest. */
-const APP_VERSION = "v154";
+const APP_VERSION = "v155.1";
 /* ---- tap vs hold ----
    A produce room is loud, so the short press stays exactly as it was: one
    burst, one commit, nothing running while a forklift goes past. Holding is
@@ -12742,8 +12894,9 @@ async function invSync(manual){
   try{
     const t = invTombs();
     const gen0 = invGen;
+    const _ik = invKeyGet();
     const state = { invoices: invStripForSync(orders()), tombInv:t.inv, tombPg:t.pg,
-                    updatedBy: (localStorage.getItem(KEY_ME_NAME)||""), updatedAt: new Date().toISOString() };
+                    updatedBy: (_ik ? _ik.name : (localStorage.getItem(KEY_ME_NAME)||"")), updatedAt: new Date().toISOString() };
     const d = await callProxy({ action:"invoicesSync", state });
     if(d && d.ok && d.state){
       if(invGen !== gen0){
@@ -12754,17 +12907,68 @@ async function invSync(manual){
         invMergeShared(d.state);
         saveInvTombs({ inv:{}, pg:{} });     // the server now carries the tombstones for everyone
         invDirty = false;
+        invSyncOk();
         if(document.getElementById("view-order").classList.contains("active")) renderOrder();
       }
     }
-    if(manual) toast("Invoices synced");
+    if(d && d.ok === false) invSyncFail(new Error(d.error || "the Sheet said no"));
+    if(manual && d && d.ok) toast("Invoices synced");
   }catch(err){
+    invSyncFail(err);
     if(err && err.auth){ if(manual) toast(authMessage(err)); }
     // else: stay dirty and retry on the next edit / foreground / online
   }finally{
     invSyncing = false;
     if(invSyncAgain){ invSyncAgain = false; invAutoSync(); }
+    invSyncNoteRender();
   }
+}
+/* ---- v155.1: invoice sync you can SEE, + INVSYNC probe --------------------
+   A failed send used to be silent: a computer without the shared secret (or not
+   approved) kept the invoice to itself with no message and nothing in Errors.
+   Now the Invoice screen says why it isn't shared yet, a network failure
+   retries every 30 s, and one INVSYNC row goes to Errors (logError needs no
+   approval, so even a blocked browser reports). */
+let invSyncErr = null, invRetryT = null;
+function invSyncReason(err){
+  const c = err && err.code;
+  if(c === "SECRET" || c === "NOSECRET") return "this browser doesn't have the Sheet's shared secret. Use an invoice key (sign out \u2192 \u201cUpload invoices with a key\u201d) or set the secret in Settings.";
+  if(c === "PENDING" || c === "NODEVICE") return "this device isn't approved in the Devices tab. Use an invoice key instead.";
+  if(c === "BADKEY") return "the invoice key was turned off. Sign out and use a working key.";
+  if(c === "INVONLY") return "this key can only send invoices.";
+  if(!navigator.onLine) return "no signal \u2014 it sends when you're back online.";
+  return "couldn't reach the Sheet (" + String((err && err.message) || "error").slice(0,60) + "). Retrying\u2026";
+}
+function invSyncFail(err){
+  const now = Date.now();
+  invSyncErr = { code:(err && err.code) || "", msg:String((err && err.message) || err || "?").slice(0,120),
+                 auth: !!(err && err.auth), since: (invSyncErr && invSyncErr.since) || now, why: invSyncReason(err) };
+  if(!invSyncErr.auth){ clearTimeout(invRetryT); invRetryT = setTimeout(()=>{ if(invDirty) invSync(false); }, 30000); }
+  if(invSyncErr.auth || now - invSyncErr.since >= 60e3){
+    let pages = 0; try{ orders().forEach(iv=>pages += (iv.pages||[]).length); }catch(e){}
+    probeLog("INVSYNC", invSyncErr.auth ? "blocked" : "failing",
+      (invSyncErr.code || "net") + " | " + invSyncErr.msg + " | " + Math.round((now - invSyncErr.since)/60e3) + " min | " +
+      (invKeyGet() ? "invoice key " + invKeyGet().name : "device") + " | online " + (navigator.onLine ? "yes" : "no") + " | " + pages + " pages here",
+      (invSyncErr.code || "net"));
+  }
+}
+function invSyncOk(){ invSyncErr = null; clearTimeout(invRetryT); }
+function invSyncNoteRender(){
+  const el = document.getElementById("invSyncNote"); if(!el) return;
+  if(!(invDirty && invSyncErr)){ el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = '<span><b>Not shared yet:</b> ' + esc(invSyncErr.why) + '</span><button type="button" id="invSyncRetry">Retry</button>';
+  const b = document.getElementById("invSyncRetry"); if(b) b.onclick = ()=>invSync(true);
+}
+/* App open / back to the front: send anything waiting and pull what other
+   phones added -- not only while the Invoice screen is open. At most once a minute. */
+let _invBgAt = 0;
+function invBgRefresh(force){
+  if(!proxyUrl() || !navigator.onLine) return;
+  const now = Date.now();
+  if(!force && now - _invBgAt < 60e3) return;
+  _invBgAt = now;
+  if(invDirty) invSync(false); else invPull();
 }
 function invAutoSync(){
   clearTimeout(invSyncTimer);
@@ -13585,7 +13789,7 @@ const RK_TABLES = [
   { id:"apple",  name:"Apple",                     run:"RUN 1", tc:"#3ecf8e", g:"A", kind:"run" },
   { id:"berry",  name:"Berry & Banana",            run:"RUN 2", tc:"#E85AA0", g:"B", kind:"run" },
   { id:"citrus", name:"Citrus & Stone",            run:"RUN 3", tc:"#F0912B", g:"C", kind:"run" },
-  { id:"ctp",    name:"Cucumber \u00b7 Tomato \u00b7 Potato", run:"RUN 4", tc:"#4A90D9", g:"T", kind:"run" },
+  { id:"ctp",    name:"Cuke \u00b7 Tomato \u00b7 Potato", run:"RUN 4", tc:"#4A90D9", g:"T", kind:"run" },
   { id:"root",   name:"Root Veg & Onions",         run:"RUN 5", tc:"#D9544D", g:"R", kind:"run" },
   { id:"pod1",   name:"Pod 1",                       run:"POD 1", tc:"#E7C338", g:"1", kind:"loc" },
   { id:"pod2",   name:"Pod 2",                       run:"POD 2", tc:"#A9CC3E", g:"2", kind:"loc" },
@@ -13659,6 +13863,8 @@ let rkState = rkLoad();
 let rkDirty = false;
 let rkJustAddedId = null, rkFlash2Id = null, rkScrollTargetId = null;
 let rkSyncing = false;
+let rkSyncAgain = false;        // v155: a sync was asked for while one was in flight
+let rkGen = 0;                  // v155: bumps on every local edit (rkTouch)
 let rkOffline = false;             // last push failed for a network reason
 let rkSyncTimer = null;            // debounces auto-sync after edits
 let rkPollTimer = null;            // pulls the shared board while the tab is open
@@ -13686,6 +13892,8 @@ function rkTouch(){
   rkState.updatedBy = rkMeName();
   rkState.updatedAt = new Date().toISOString();
   rkState.tombs = rkTombsSnapshot();          // ride deletions along so no device resurrects them
+  rkState.tombInfo = rkTombInfoSnapshot();    // v155: who deleted what (probe)
+  rkGen++;                                    // v155: a pull/sync answer that started before this is stale
   rkDirty = true; rkSave(); renderRestock();
   rkAutoSync();                     // send it to the floor on its own, shortly
 }
@@ -13725,7 +13933,7 @@ function rkMaybeRotate(name, tags){
     hoTouch();
   }catch(e){}
 }
-function rkAddItem(name, table, qty, plu, tags, ec){
+function rkAddItem(name, table, qty, plu, tags, ec, ecEnd){
   name = String(name||"").trim();
   if(!name) return null;
   table = RK_BY_ID[table] ? table : "fridge";
@@ -13740,6 +13948,8 @@ function rkAddItem(name, table, qty, plu, tags, ec){
     if(tags.length) dup.tags = Array.from(new Set((dup.tags||[]).concat(tags)));
     dup.table = table;
     if(ec !== undefined) dup.ec = !!ec;
+    if(ecEnd !== undefined) dup.ecEnd = ecEnd || "";
+    dup.ts = Date.now();                   // v155: per-item merge needs every edit stamped
     rkFlash2Id = dup.id; rkJustAddedId = null; rkScrollTargetId = dup.id;
     rkTouch();
     rkMaybeRotate(name, tags);
@@ -13747,7 +13957,7 @@ function rkAddItem(name, table, qty, plu, tags, ec){
   }
   const it = { id: rkNewId(), name: rkCap(name), table,
     qty, plu: String(plu||""), tags, by: rkMeName(),
-    claimId:"", claimBy:"", ec: !!ec, ts: Date.now(), createdAt: Date.now(), addedBy: rkMyId() };
+    claimId:"", claimBy:"", ec: !!ec, ecEnd: ecEnd || "", ts: Date.now(), createdAt: Date.now(), addedBy: rkMyId() };
   rkState.items.push(it);
   rkJustAddedId = it.id; rkFlash2Id = null; rkScrollTargetId = it.id;
   rkTouch();
@@ -14168,7 +14378,7 @@ async function rkUpgradeOnline(heard, id){
     const it = rkState.items.find(x=>x.id===id); if(!it) return;
     const name = rkTidy(best.name);
     const table = tableFor(name, best.plu);
-    if(table === "none"){ const i = rkState.items.findIndex(x=>x.id===id); if(i>=0){ rkState.items.splice(i,1); rkTouch(); toast("Not carried: " + name); } return; }
+    if(table === "none"){ const i = rkState.items.findIndex(x=>x.id===id); if(i>=0){ rkTombSet(id, rkState.items[i].name); rkState.items.splice(i,1); rkTouch(); toast("Not carried: " + name); } return; }
     let changed = false;
     if(name && name !== it.name){ it.name = name; changed = true; }
     if(best.plu && best.plu !== it.plu){ it.plu = best.plu; changed = true; }
@@ -14228,10 +14438,12 @@ function rkAddManual(){
     const locs = pgLocationsFor(name, nm.tags);      // on a pod/endcap this week? ask where it needs filling
     if(locs.length){ rkShowLocPrompt(name, "", nm.tags, table, locs, qty); _reset(); return; }
   }
-  const it = rkAddItem(name, table, qty, "", nm.tags);
+  // v155: a hand-picked table/endcap is used as-is (H/W stored on the item)
+  const pinEnd = (pin && RK_BY_ID[table].kind === "run") ? rkPinnedEnd : "";
+  const it = pin ? rkAddItem(name, table, qty, "", nm.tags, !!pinEnd, pinEnd) : rkAddItem(name, table, qty, "", nm.tags);
   if(it){
     const h = document.getElementById("rkHeard"); if(h){ h.textContent = ""; h.classList.remove("show"); }
-    toast("Added to " + RK_BY_ID[it.table].name);
+    toast("Added to " + rkWhereLabel(it.table, pinEnd));
     _reset();
   }
 }
@@ -14247,9 +14459,11 @@ function rkDel(id){
   const i = rkState.items.findIndex(x=>x.id===id); if(i<0) return;
   const gone = rkState.items[i];
   rkState.items.splice(i,1);
-  rkTombs[id] = Date.now(); rkSaveTombs();        // tombstone so a sync can't resurrect it
+  rkTombSet(id, gone.name);                       // tombstone so a sync can't resurrect it
   rkTouch();
-  toastUndo("Removed " + gone.name, ()=>{ delete rkTombs[id]; rkSaveTombs(); rkState.items.splice(i,0,gone); rkTouch(); });
+  // v155: Undo stamps the item NEWER than the delete, so every phone (and the
+  // Sheet's merge) keeps it even where the tombstone already landed.
+  toastUndo("Removed " + gone.name, ()=>{ delete rkTombs[id]; delete rkTombInfo[id]; rkSaveTombs(); gone.ts = Date.now(); rkState.items.splice(i,0,gone); rkTouch(); });
 }
 function rkToggle(id){
   rkClosed[id] = !rkClosed[id];
@@ -14457,6 +14671,9 @@ function rkFillSelect(){
 
 /* ---- the add-bar (collapsed FAB <-> full-width bar) + table picker ---- */
 let rkPinned = false;   // did the user explicitly pick a table via the + picker?
+let rkPinnedEnd = "";   // v155: "hmr" | "wet" when the pick was that run's H / W endcap
+const RK_END = { hmr:{ l:"H", name:"HMR end", c:"#E08A3B" }, wet:{ l:"W", name:"Wet Case end", c:"#4A90D9" } };
+function rkWhereLabel(table, end){ const t = RK_BY_ID[table]; return (t ? t.name : table) + (end && RK_END[end] ? " \u00b7 " + RK_END[end].name : ""); }
 let rkPending = null;   // a voice/typed item staged, waiting for the user to pick a table
 function rkReflectTarget(preview){
   const plus = document.getElementById("rkPlus"); if(!plus) return;
@@ -14466,7 +14683,8 @@ function rkReflectTarget(preview){
   if(t){
     plus.classList.add("rk-pin");
     plus.classList.toggle("rk-preview", !rkPinned);   // dimmer while it's just a guess
-    if(glyph){ glyph.textContent = t.g; glyph.style.color = t.tc; }
+    const _e = (rkPinned && rkPinnedEnd && RK_END[rkPinnedEnd]) ? RK_END[rkPinnedEnd] : null;
+    if(glyph){ glyph.innerHTML = esc(t.g) + (_e ? '<small class="rk-pend" style="color:'+_e.c+'">'+_e.l+'</small>' : ""); glyph.style.color = t.tc; }
     plus.style.color = t.tc;
   } else {
     plus.classList.remove("rk-pin"); plus.classList.remove("rk-preview");
@@ -14486,11 +14704,20 @@ function rkBuildTsheet(ask){
       '<span class="tg">\u25C7</span><div><div class="tn">Auto-file</div></div>'+
       '<span class="tick"><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg></span></div>';
   }
+  // v155: each run is a segmented row -- table | H | W (that run's HMR / Wet Case
+  // endcap). Pods, Case Lots and Wet Case have no endcaps: full-width row.
   RK_TABLES.forEach(function(t){
-    html += '<div class="rk-topt'+((!ask && rkPinned && cur===t.id)?' sel':'')+'" data-t="'+t.id+'" style="--tc:'+t.tc+'">'+
-      '<span class="tg">'+esc(t.g)+'</span>'+
-      '<div><div class="tn">'+esc(t.name)+'</div></div>'+
-      '<span class="tick"><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg></span></div>';
+    const on = (!ask && rkPinned && cur===t.id);
+    const runRow = t.kind === "run";
+    html += '<div class="rk-trow'+(runRow?' rk-trun':'')+'">'+
+      '<div class="rk-topt'+((on && !rkPinnedEnd)?' sel':'')+'" data-t="'+t.id+'" style="--tc:'+t.tc+'">'+
+        '<span class="tg">'+esc(t.g)+'</span>'+
+        '<div><div class="tn">'+esc(t.name)+'</div></div>'+
+        '<span class="tick"><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg></span></div>'+
+      (runRow ? ["hmr","wet"].map(function(e){
+        return '<button type="button" class="rk-tend'+((on && rkPinnedEnd===e)?' sel':'')+'" data-t="'+t.id+'" data-e="'+e+'" style="--ec:'+RK_END[e].c+'" aria-label="'+esc(t.name+' '+RK_END[e].name)+'">'+RK_END[e].l+'</button>';
+      }).join("") : '')+
+    '</div>';
   });
   const host = document.getElementById("rkTlist"); if(host) host.innerHTML = html;
 }
@@ -14502,13 +14729,15 @@ function rkAskTable(pending){
   const sc = document.getElementById("rkScrim"); if(sc) sc.classList.add("show");
 }
 /* A picker tap: file a staged item (and remember the choice) OR pin the target. */
-function rkPickTable(id){
+function rkPickTable(id, end){
+  end = (end && RK_END[end] && RK_BY_ID[id] && RK_BY_ID[id].kind === "run") ? end : "";
   if(rkPending){
     const p = rkPending; rkPending = null;
     const table = RK_BY_ID[id] ? id : "fridge";
-    try{ rkRoutesSet(rkRouteKey(p.name, p.plu||""), table); }catch(e){}   // teach it for next time
-    const it = rkAddItem(p.name, table, p.qty||"", p.plu||"", p.tags||[]);
-    if(it){ toast("Filed \u201C"+p.name+"\u201D \u2192 "+RK_BY_ID[table].name); if(p.heard) rkUpgradeOnline(p.heard, it.id); }
+    try{ rkRoutesSet(rkRouteKey(p.name, p.plu||""), table); }catch(e){}   // teach the TABLE (endcaps rotate weekly)
+    const it = end ? rkAddItem(p.name, table, p.qty||"", p.plu||"", p.tags||[], true, end)
+                   : rkAddItem(p.name, table, p.qty||"", p.plu||"", p.tags||[]);
+    if(it){ toast("Filed \u201C"+p.name+"\u201D \u2192 "+rkWhereLabel(table, end)); if(p.heard) rkUpgradeOnline(p.heard, it.id); }
     rkCloseTsheet();
     const bar = document.getElementById("rkAddbar");
     if(!bar || !bar.classList.contains("open")){ const sc=document.getElementById("rkScrim"); if(sc) sc.classList.remove("show"); }
@@ -14516,7 +14745,7 @@ function rkPickTable(id){
     return;
   }
   const s = document.getElementById("rkSel");
-  if(id){ rkPinned = true; if(s) s.value = id; } else { rkPinned = false; }
+  if(id){ rkPinned = true; rkPinnedEnd = end; if(s) s.value = id; } else { rkPinned = false; rkPinnedEnd = ""; }
   rkReflectTarget(); rkCloseTsheet();
   const tin = document.getElementById("rkTin"); if(tin) tin.focus();
 }
@@ -14560,16 +14789,33 @@ function rkScrollToRow(id){
 let rkFilter = (function(){ try{ return localStorage.getItem("label_rk_filter") || "all"; }catch(e){ return "all"; } })();
 let rkCntSeen = Date.now(), rkItemSeen = Date.now();
 let rkTombs = (function(){ try{ return JSON.parse(localStorage.getItem("label_rk_tombs")||"{}"); }catch(e){ return {}; } })();
-function rkSaveTombs(){ const cut = Date.now() - 7*864e5; for(const k in rkTombs){ if(rkTombs[k] < cut) delete rkTombs[k]; } try{ localStorage.setItem("label_rk_tombs", JSON.stringify(rkTombs)); }catch(e){} }
+function rkSaveTombs(){ const cut = Date.now() - 7*864e5; for(const k in rkTombs){ if(rkTombs[k] < cut) delete rkTombs[k]; }
+  try{ for(const k in rkTombInfo){ if(!rkTombs[k]) delete rkTombInfo[k]; } }catch(e){}
+  try{ localStorage.setItem("label_rk_tombs", JSON.stringify(rkTombs)); localStorage.setItem("label_rk_tombinfo", JSON.stringify(rkTombInfo)); }catch(e){} }
 function rkTombsSnapshot(){ const o={}; for(const k in rkTombs) o[k]=rkTombs[k]; return o; }
+/* v155: who deleted what, synced beside the tombstones (rkState.tombInfo) so the
+   RKSYNC probe rows can name the person. Pruned with the tombstones. */
+let rkTombInfo = (function(){ try{ return JSON.parse(localStorage.getItem("label_rk_tombinfo")||"{}") || {}; }catch(e){ return {}; } })();
+function rkTombSet(id, name){
+  const now = Date.now();
+  rkTombs[id] = now;
+  rkTombInfo[id] = { by: rkMeName(), name: String(name||"").slice(0,60), ts: now };
+  rkSaveTombs();
+}
+function rkTombInfoSnapshot(){ const o={}; for(const k in rkTombInfo){ if(rkTombs[k]) o[k]=rkTombInfo[k]; } return o; }
+function rkItemTs(x){ return +(x && (x.ts || x.createdAt)) || 0; }
+function rkIsTombed(x){ const t = x && rkTombs[x.id]; return !!(t && t >= rkItemTs(x)); }
 /* Merge any tombstones that arrived inside the shared state, prune >7d, carry the
    live set back into the state we push, and drop tombstoned rows. Runs on every
    pull AND sync-echo so a server copy can never resurrect a deleted row. */
 function rkApplyTombs(){
   const st = rkState && rkState.tombs;
   if(st && typeof st === "object"){ for(const k in st){ const v = +st[k]||0; if(v && (!rkTombs[k] || v > rkTombs[k])) rkTombs[k] = v; } }
+  const si = rkState && rkState.tombInfo;
+  if(si && typeof si === "object"){ for(const k in si){ const r = si[k]; if(r && rkTombs[k] && (!rkTombInfo[k] || (+r.ts||0) > (+rkTombInfo[k].ts||0))) rkTombInfo[k] = r; } }
   rkSaveTombs();
-  if(rkState){ rkState.tombs = rkTombsSnapshot(); rkState.items = (rkState.items||[]).filter(x=> !rkTombs[x.id]); }
+  // v155: a delete only wins over an item that wasn't touched after it (Undo re-stamps)
+  if(rkState){ rkState.tombs = rkTombsSnapshot(); rkState.tombInfo = rkTombInfoSnapshot(); rkState.items = (rkState.items||[]).filter(x=> !rkIsTombed(x)); }
 }
 function rkMyId(){ try{ return deviceInfo().id; }catch(e){ return ""; } }
 function rkMarkSeen(){ rkCntSeen = Date.now(); }   // a counter tap clears the counter NEW only; item badges clear after being seen twice
@@ -14636,7 +14882,7 @@ function renderRestock(){
           : '<div class="rk-sy" onclick="rkSync(true)" style="cursor:pointer" title="Tap to sync now">'+
           (rkDirty
             ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="rk-lab">'+(rkOffline?'Offline':'Saving\u2026')+'</span>'
-            : '<svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg><span class="rk-lab">'+(rkState.updatedAt?'Synced':'Nothing yet')+'</span>')+
+            : '<svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>'+(rkState.updatedAt?rkStampHtml(rkState.updatedAt):'<span class="rk-lab">Nothing yet</span>'))+
         '</div>');
     } else { _tb.style.display = "none"; _tb.innerHTML = ""; }
   }
@@ -14707,7 +14953,7 @@ function rkEditQty(id){
   if(qin) qin.value = (String(it.qty||"").match(/\d+(?:\.\d+)?/)||[""])[0];
   // FOCUS SYNCHRONOUSLY, inside the tap gesture, BEFORE any heavy DOM work.
   if(qin){ qin.focus(); try{ qin.setSelectionRange(0, (qin.value||"").length); }catch(e){} if(qin.select) qin.select(); }
-  rkPinned = true; rkReflectTarget();
+  rkPinned = true; rkPinnedEnd = it.ec ? (it.ecEnd || "") : ""; rkReflectTarget();
   rkEditId = id;
   renderRestock();            // rebuilds #rkTables/#rkTopbar only — #rkQty keeps focus
   if(bar) requestAnimationFrame(function(){ bar.classList.remove("rk-nosnap"); });   // restore the animation for later opens
@@ -14732,7 +14978,8 @@ function rkRow(x, me){
   const pkB    = pkTags.map(t=>'<span class="nm-bdg pack">'+esc(t)+'</span>').join("");
   const orgB   = orgTags.map(t=>'<span class="nm-bdg org">'+esc(t)+'</span>').join("");
   const bulkB  = tags.filter(t=>nmTagKind(t)==="bulk").map(t=>'<span class="nm-bdg bulk">'+esc(t)+'</span>').join("");
-  const _ec = x.ec ? rkItemEndcap(x.name, x.tags) : null;   // live from planogram; never stored
+  // v155: an H/W picked by hand is stored (ecEnd) and wins; otherwise live from the planogram
+  const _ec = x.ec ? ((x.ecEnd && RK_END[x.ecEnd]) ? { end:x.ecEnd } : rkItemEndcap(x.name, x.tags)) : null;
   const ecB = _ec ? '<span class="nm-bdg ec '+(_ec.end==="hmr"?"h":"w")+'" title="'+(_ec.end==="hmr"?"HMR end":"Wet Cases end")+'">'+(_ec.end==="hmr"?"H":"W")+'</span>' : "";
   const newB = rkFreshItem(x) ? '<span class="rk-newb">NEW</span>' : "";
   const short = (rkFilter !== "all");                        // Unclaimed/Mine show a compact coloured initial
@@ -14779,6 +15026,15 @@ function rkDock(){
     } else { title.textContent = "All synced"; sub.textContent = "Nothing to send yet"; }
   }
 }
+/* v155: the top bar's green check shows WHEN the list last changed (time over
+   day + date) instead of the word "Synced". */
+function rkStampHtml(iso){
+  const t = new Date(iso);
+  if(isNaN(t)) return '<span class="rk-lab">Synced</span>';
+  const tm = t.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+  const dt = t.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"});
+  return '<span class="rk-lab rk-stamp" title="Last changed by '+esc(rkState.updatedBy||"")+'"><b>'+esc(tm)+'</b><small>'+esc(dt)+'</small></span>';
+}
 function rkWhen(iso){
   const t = new Date(iso), now = new Date();
   const s = Math.round((now - t)/1000);
@@ -14794,20 +15050,32 @@ function rkWhen(iso){
    still overwrite each other — the board is sent whole — but the poll below
    pulls everyone back into step within seconds. */
 async function rkSync(manual){
-  if(rkSyncing) return;
-  if(!proxyUrl()){ if(manual) toast("Not set up yet \u2014 see Settings"); return; }
+  if(rkSyncing){ rkSyncAgain = true; return; }
+  if(!proxyUrl()){ if(manual) toast("Not set up yet — see Settings"); return; }
   rkSyncing = true; rkDock();
+  const gen0 = rkGen;
   try{
     const d = await callProxy({ action:"restockSync", state: rkState });
-    if(d && d.ok && d.state){ rkState = d.state; rkApplyTombs(); rkSave(); }
-    rkDirty = false; rkOffline = false;
+    if(d && d.ok && d.state){
+      if(rkGen !== gen0){
+        rkSyncAgain = true;                 // v155: edited while this was in flight -> send again, don't apply
+      }else{
+        rkState = d.state; rkApplyTombs(); rkSave(); rkProbeServer("sync");
+        rkDirty = false;
+      }
+      rkOffline = false; rkFailSince = 0;
+    } else {
+      rkSyncFail(new Error((d && d.error) || "no reply"));
+    }
     if(manual) toast("Board synced");
   }catch(err){
+    rkSyncFail(err);
     // Auth problems are worth surfacing; a dropped signal just waits and retries.
     if(err && err.auth){ rkOffline = false; if(manual) toast(authMessage(err)); }
     else { rkOffline = true; }        // keep rkDirty true so it sends later
   }finally{
     rkSyncing = false; renderRestock();
+    if(rkSyncAgain){ rkSyncAgain = false; rkAutoSync(); }
   }
 }
 /* Debounced auto-send: bursts of edits collapse into one push. */
@@ -14815,24 +15083,73 @@ function rkAutoSync(){
   clearTimeout(rkSyncTimer);
   rkSyncTimer = setTimeout(()=>rkSync(false), 1200);
 }
+/* v155: the Sheet now MERGES every phone's board, so its copy is the truth --
+   take it whenever nothing local is waiting to go up. The old "only if the
+   Sheet's stamp is newer than mine" check compared two phones' clocks (and the
+   time of the edit, not of the sync), so a delete made offline or on a phone a
+   minute behind was refused here for good. */
 async function rkPull(){
   if(!proxyUrl() || !navigator.onLine) return;
-  if(rkDirty) return;                 // never clobber unsent local edits
+  if(rkDirty || rkSyncing) return;    // never clobber unsent local edits
+  const gen0 = rkGen;
   try{
     const d = await callProxy({ action:"restockGet" });
+    if(rkGen !== gen0 || rkDirty || rkSyncing) return;       // a local edit landed meanwhile
     if(d && d.ok && d.state && Array.isArray(d.state.items)){
-      const theirs = d.state.updatedAt || "";
-      const mine   = rkState.updatedAt || "";
-      if(theirs && theirs >= mine){
-        const prevIds = new Set((rkState.items||[]).map(x=>x.id));
-        rkState = d.state;
-        rkApplyTombs();   // merge shared tombstones + drop deleted rows (no device resurrects them)
-        const now = Date.now();
-        (rkState.items||[]).forEach(x=>{ if(!prevIds.has(x.id) && !x.createdAt) x.createdAt = now; });
-        rkSave(); renderRestock();
-      }
+      const prevIds = new Set((rkState.items||[]).map(x=>x.id));
+      rkState = d.state;
+      rkApplyTombs();   // merge shared tombstones + drop deleted rows (no device resurrects them)
+      const now = Date.now();
+      (rkState.items||[]).forEach(x=>{ if(!prevIds.has(x.id) && !x.createdAt) x.createdAt = now; });
+      rkSave(); renderRestock();
+      rkProbeServer("pull", d.state);
     }
   }catch(e){ /* offline or not approved yet — local board keeps working */ }
+}
+/* ---- v155 RKSYNC probe (always on, rate-limited) ----
+   Errors-tab rows so a "deleted here, still there" report can be traced:
+   - "server kept deleted": the Sheet still holds an item this phone deleted
+     (this phone's delete never reached it, or an old phone put it back).
+   - "can't sync": this phone has had unsent edits for 2+ min, with the reason.
+   The Sheet logs its own "RKSYNC server | blocked bring-back" row naming the
+   phone that tried to put a deleted item back. */
+let rkFailSince = 0, rkFailWhy = "";
+function rkProbeLog(kind, detail, sigKey){ probeLog("RKSYNC", kind, detail, sigKey); }
+/* v155.1: shared rate limiter for probe rows (RKSYNC, INVSYNC): the same
+   tag+kind+signature once per 6 h, at most 6 rows an hour per tag. */
+function probeLog(tag, kind, detail, sigKey){
+  try{
+    const k = tag === "RKSYNC" ? "label_rk_probe_v1" : "label_probe_" + tag;
+    let m = {}; try{ m = JSON.parse(localStorage.getItem(k)||"{}") || {}; }catch(e){ m = {}; }
+    const now = Date.now(), sig = kind + "|" + (sigKey || detail);
+    for(const x in m){ if(now - m[x] > 6*36e5) delete m[x]; }
+    if(m[sig]) return;                                      // same thing once per 6 h
+    if(Object.keys(m).filter(x=>now - m[x] < 36e5).length >= 6) return;   // max 6 rows an hour
+    m[sig] = now; localStorage.setItem(k, JSON.stringify(m));
+    queueError((tag + " " + kind + " | " + detail).slice(0, 790));
+  }catch(e){}
+}
+function rkProbeServer(how, raw){
+  try{
+    const st = raw || rkState; if(!st || !Array.isArray(st.items)) return;
+    const bad = st.items.filter(x=>rkIsTombed(x));
+    if(!bad.length) return;
+    const fmt = t=>{ try{ return new Date(t).toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}); }catch(e){ return ""; } };
+    rkProbeLog("server kept deleted", how + " | " + bad.slice(0,6).map(x=>{
+      const i = rkTombInfo[x.id] || {};
+      return (x.name||x.id) + " (deleted by " + (i.by||"?") + " " + fmt(rkTombs[x.id]) + ")";
+    }).join("; ") + " | sheet by " + (st.updatedBy||"?") + " " + (st.updatedAt||""),
+      bad.map(x=>x.id).sort().join(","));                  // same items -> once per 6 h
+  }catch(e){}
+}
+function rkSyncFail(err){
+  const now = Date.now();
+  if(!rkFailSince) rkFailSince = now;
+  rkFailWhy = String((err && (err.code || err.message)) || err || "?").slice(0,120);
+  if(now - rkFailSince >= 2*60e3){
+    rkProbeLog("can't sync", Math.round((now - rkFailSince)/60e3) + " min | " + (err && err.auth ? "auth " : "") + rkFailWhy +
+      " | online " + (navigator.onLine ? "yes" : "no") + " | " + (rkState.items||[]).length + " items", rkFailWhy);
+  }
 }
 /* Poll the shared board only while the Restock tab is open and visible. */
 function rkStartPoll(){
@@ -15273,6 +15590,8 @@ document.addEventListener("visibilitychange", ()=>{
   });
   const _tlist = document.getElementById("rkTlist");
   if(_tlist) _tlist.addEventListener("click", function(e){
+    const end = e.target.closest(".rk-tend");
+    if(end){ rkPickTable(end.getAttribute("data-t"), end.getAttribute("data-e")); return; }
     const opt = e.target.closest(".rk-topt"); if(!opt) return;
     rkPickTable(opt.getAttribute("data-t"));
   });
@@ -15942,6 +16261,15 @@ function pushRender(msg){
   const openTo = v=>{ v = String(v||""); if(v && document.getElementById("view-"+v)){ try{ rkSelEnd(); }catch(e){} showView(v); } };
   if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e=>{
     if(e.data && e.data.type === "catcaddy-open") openTo(e.data.view);
+    // v155.1: a push arrived while the app is open -> fetch that board now
+    if(e.data && e.data.type === "catcaddy-push"){
+      const k = String(e.data.kind||"");
+      try{
+        if(k === "short") invBgRefresh(true);
+        else if(k === "rkPass" || k === "rkClaim") rkPull();
+        else if(k === "hoNew" || k === "hoMine") hoPull();
+      }catch(err){}
+    }
   });
   window.addEventListener("load", ()=>{
     try{
@@ -17755,7 +18083,12 @@ window.addEventListener("online", ()=>scrapAutoSync());
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) dbAutoRefresh(false); });
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ aiRenderQueue(); flushErrors(); } });
 window.addEventListener("online", ()=>{ if(invDirty) invSync(false); });
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && document.getElementById("view-order").classList.contains("active")) invPull(); });
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden) return;
+  if(document.getElementById("view-order").classList.contains("active")){ if(invDirty) invSync(false); else invPull(); }
+  else invBgRefresh(false);                      // v155.1: other screens too, once a minute
+});
+window.addEventListener("online", ()=>{ if(invDirty) invSync(false); });
 setInterval(()=>{ if(!document.hidden) dbAutoRefresh(false); }, 90000);
 
 /* ================= boot ================= */

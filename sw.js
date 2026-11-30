@@ -10,7 +10,7 @@
    went on serving the first index.html it ever saw — every update invisible
    until you cleared site data. The comment next to the fetch handler said the
    shell "barely changes", which was wrong the day it was written. */
-const CACHE = "catcaddy-v154-2026-11-30";
+const CACHE = "catcaddy-v155.1-2026-11-30";
 const SHELL = [
   "./",
   "./index.html",
@@ -151,7 +151,14 @@ self.addEventListener("push", e=>{
     icon: "./icon-192.png",
     data: { view: String(d.view || "") }
   };
-  e.waitUntil(self.registration.showNotification(title, opts));
+  // v155.1: tell any open CatCaddy window, so it pulls that board right away
+  const kind = String(d.kind || "");
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(title, opts),
+    self.clients.matchAll({ type:"window", includeUncontrolled:true })
+      .then(ws=>ws.forEach(w=>{ try{ w.postMessage({ type:"catcaddy-push", kind, view:String(d.view||"") }); }catch(_){} }))
+      .catch(()=>{})
+  ]));
 });
 
 // Tap → bring CatCaddy forward on the right tab (or open it there).
