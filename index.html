@@ -1701,6 +1701,36 @@
   .rk-loc-x{margin-top:10px;width:100%;padding:11px;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer}
   .rk-lct{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--paper);cursor:pointer}
   .rk-lct input{width:18px;height:18px}
+  /* v153: Settings checkboxes. The global input{appearance:none} wiped the native tick,
+     so every one of these looked empty whether on or off. Same look as the Store box. */
+  .rk-lct input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;border:2px solid var(--muted);
+    border-radius:6px;background:transparent;position:relative;cursor:pointer;
+    transition:background .15s,border-color .15s}
+  .rk-lct input[type=checkbox]:checked{background:var(--laser);border-color:var(--laser)}
+  .rk-lct input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:9px;
+    border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+  .rk-lct input[type=checkbox]:focus-visible{outline:2px solid var(--accent,var(--laser));outline-offset:2px}
+  /* v153: Notifications panel */
+  .push-row{align-items:flex-start;margin:12px 0}
+  .push-row input{margin-top:1px;flex:none}
+  .push-row span{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .push-row b{font-weight:650}
+  .push-row small{color:var(--muted);font-size:11px;line-height:1.3}
+  #pushActs{margin-top:4px}
+  /* v153: restock long-press select + Pass to */
+  .rk-row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .rk-ck{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--muted);flex:none;
+    display:grid;place-items:center;margin-left:-4px}
+  .rk-ck svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;
+    stroke-linejoin:round;opacity:0}
+  .rk-ck.on{background:var(--accent,#3B8BEB);border-color:var(--accent,#3B8BEB)}
+  .rk-ck.on svg{opacity:1}
+  .rk-row.rk-selon{background:color-mix(in srgb, var(--accent,#3B8BEB) 14%, transparent)}
+  .rk-strip .rk-sy.rk-pass{color:var(--paper);cursor:pointer}
+  .rk-strip .rk-sy.rk-pass svg{width:18px;height:18px}
+  .rk-strip .rk-sy.rk-pass .rk-lab{color:var(--paper);font-weight:700;font-size:11px}
+  .rk-strip .rk-sy.rk-pass:active{background:var(--surface-2)}
+  .rk-pass-none{padding:12px 14px;color:var(--muted);font-size:13px}
 
   /* ---------- handoff (shift pass-down) ---------- */
   #view-handoff{padding-bottom:138px}
@@ -1917,6 +1947,14 @@
     border-radius:12px;padding:6px;min-width:194px;box-shadow:0 14px 34px rgba(0,0,0,.4);transform-origin:top right;
     opacity:0;transform:scale(.94) translateY(-4px);pointer-events:none;transition:opacity .16s,transform .16s}
   .ho-menu.show{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
+  /* v153: the bottom-sheet pickers (handoff "Pass this to…", restock "Pass to…") also use
+     .ho-menu — the kebab rules above made them invisible (opacity 0, pinned top-right).
+     Inside a scrim it's always the sheet. */
+  .ho-scrim > .ho-menu{position:static;top:auto;right:auto;z-index:auto;opacity:1;transform:none;
+    pointer-events:auto;transition:none;min-width:0;box-shadow:none;border:0;border-top:1px solid var(--line);
+    border-radius:20px 20px 0 0;padding:12px 10px calc(16px + env(safe-area-inset-bottom));
+    animation:horise .26s cubic-bezier(.2,.8,.2,1)}
+  .ho-scrim > .ho-menu button{font-size:15px;padding:12px;border-radius:9px}
   .ho-menu button{width:100%;display:flex;align-items:center;gap:11px;background:none;border:0;color:var(--paper);
     font-family:var(--sans);font-size:14px;font-weight:650;padding:11px 12px;border-radius:8px;cursor:pointer;text-align:left}
   .ho-menu button:active{background:var(--surface-2)}
@@ -2222,7 +2260,7 @@
        older one is still alive it hands Chrome the OLD manifest — no id, still
        called "Label" — so Chrome keeps recognising the app it already has. A
        different URL is a different cache entry, so this one cannot be stale. -->
-  <link rel="manifest" href="./manifest.json?v=152">
+  <link rel="manifest" href="./manifest.json?v=154">
   <meta name="theme-color" content="#14171A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3025,6 +3063,16 @@
       <p>Writes one compact row per mic session to the Sheet's <b>Errors</b> tab (each line starts with <b>MIC</b>) so voice problems can be traced. Users never see it. On by default.</p>
       <label class="rk-lct"><input type="checkbox" id="micDbgToggle" onchange="micDbgSet(this.checked)"> Log mic sessions to Sheet</label>
     </div>
+    <div class="panel" id="pushPanel">
+      <h3>Notifications</h3>
+      <p class="lookup-note" id="pushNote"></p>
+      <button class="btn btn-primary" id="btnPushOn" type="button">Turn on for this phone</button>
+      <div id="pushList" style="display:none"></div>
+      <div class="btn-row" id="pushActs" style="display:none">
+        <button class="btn btn-ghost" id="btnPushTest" type="button">Send a test</button>
+        <button class="btn btn-ghost" id="btnPushOff" type="button">Turn off</button>
+      </div>
+    </div>
     <div class="panel">
       <h3>Restock counters</h3>
       <p>Shows item count, claimed count and sync status across the top of the Restock board. It hides on its own while you're typing an item.</p>
@@ -3188,6 +3236,9 @@
     </div>
   </section>
 </main>
+<!-- v153: restock "Pass to…" picker. Outside <main> on purpose: a fixed sheet inside the
+     animated view was positioned against the tall view, i.e. off the bottom of the screen. -->
+<div class="ho-scrim" id="rkPassScrim"></div>
 
 <!-- routing trainer (page-level overlay; opened from Settings) -->
 <div class="rk-tr" id="rkTrain" aria-hidden="true">
@@ -4359,7 +4410,7 @@ function showView(name){
   // Settings has no section, so it leaves the current one highlighted.
   const sec = VIEW_SECTION[name];
   if(sec){ curSection = sec; syncSectionPill(); renderNav(); }
-  if(name !== "restock") rkStopPoll();   // only poll while the board is on screen
+  if(name !== "restock"){ rkStopPoll(); rkSel = null; }   // only poll while the board is on screen; v153: drop a half-made selection
   if(name !== "handoff") hoStopPoll();
   if(name !== "planogram") pgStopPoll();
   if(name !== "order") invStopPoll();
@@ -7234,7 +7285,7 @@ let rec = null, micOn = false, heardText = "";
 let micMode = "scrap";
 /* Single source of truth for the build number. Bump on EVERY change so the
    About screen always tells the user whether they're on the latest. */
-const APP_VERSION = "v152";
+const APP_VERSION = "v154";
 /* ---- tap vs hold ----
    A produce room is loud, so the short press stays exactly as it was: one
    burst, one commit, nothing running while a forklift goes past. Holding is
@@ -10969,10 +11020,7 @@ pdfPick.addEventListener("change", e=>{
   if(!/pdf$/i.test(f.type || "") && !/\.pdf$/i.test(f.name || "")) return toast("That isn't a PDF");
   if(f.size > PDF_MAX_BYTES) return toast("That PDF is over 10 MB \u2014 too big to send");
   if(!aiReady()) return;
-  const pk = (activeKind === "shipped") ? "shipped" : "shorted";
-  aiQ.push({ id:"aj" + (++aiSeq), file:f, pdf:true, how:"PDF", kind:pk, status:"queued", msg:"", retryable:true, tries:0 });
-  aiRenderQueue();
-  aiPump();
+  pdfLocalUpload(f);                     // v154: the PDF's own text first; Gemini only as fallback
 });
 document.getElementById("apPdf").addEventListener("click", ()=>{
   if(!aiReady()) return;
@@ -11019,6 +11067,378 @@ async function pdfRead1(file, kind, signal){
     return { status:"noparse", msg:"Couldn't read a table out of the PDF", retryable:true };
   }
   return { status:"ok", pages, provider:"gemini" };
+}
+
+/* PDFINV-PARSER-START
+   v154: read the supplier's digital invoice PDF straight from its text layer.
+   Pure functions (no DOM), so they run the same on the phone and in tests.
+   Input: one array per PDF page of text items {s, x, y, w} (PDF.js
+   getTextContent: x/y = baseline origin, y grows UP the page, w = width).
+   Output: header (invoice #, date, customer, page count), the DETAIL section
+   (rows grouped by department + each "Department Total"), and the SHORT
+   SUMMARY section (rows + its "Totals"). pdfInvCheck then proves the read:
+   every department's rows must add up to its printed total, and the summary
+   rows to the summary Totals. Anything that doesn't add up is never filed as
+   a good read. */
+const PDFI_SIZE = /^\d+x\d+(?:\.\d+)?[A-Za-z]+$/;          // 6x360.000G, 1x3000.000ML, 6x360G
+const PDFI_LINE = /^\d{1,3}(?:,\d{3})*$/;                   // 1,560
+const PDFI_LONG = /^\d{7,14}$/;                             // UPC / article
+const PDFI_ART  = /^\d{7,12}$/;
+function pdfiNum(s){
+  const t = String(s == null ? "" : s).replace(/,/g, "").trim();
+  const m = t.match(/^(-?)(\d+(?:\.\d+)?)(-?)$/);           // 9.000- = -9 (trailing minus)
+  if(!m) return null;
+  const v = parseFloat(m[2]);
+  return (m[1] || m[3]) ? -v : v;
+}
+function pdfiR3(n){ return Math.round(n * 1000) / 1000; }
+// split every item into words, each with an estimated x/width
+function pdfiTokens(items){
+  const out = [];
+  (items || []).forEach(it=>{
+    const s = String(it.s || "");
+    if(!s.trim()) return;
+    const len = s.length || 1, w = Number(it.w) || 0;
+    const re = /\S+/g; let m;
+    while((m = re.exec(s))){
+      out.push({ s:m[0], x:(Number(it.x) || 0) + w * (m.index / len),
+                 w: w * (m[0].length / len), y:Number(it.y) || 0 });
+    }
+  });
+  return out;
+}
+// tokens -> lines, top of the page first; each line left to right
+function pdfiLines(items){
+  const toks = pdfiTokens(items).sort((a,b)=> (b.y - a.y) || (a.x - b.x));
+  const lines = [];
+  toks.forEach(t=>{
+    const L = lines[lines.length - 1];
+    if(L && Math.abs(L.y - t.y) <= 1.5) L.t.push(t);
+    else lines.push({ y:t.y, t:[t] });
+  });
+  lines.forEach(L=>{ L.t.sort((a,b)=>a.x - b.x); L.text = L.t.map(t=>t.s).join(" "); });
+  return lines;
+}
+function pdfiSizeIdx(T, from){
+  for(let i = T.length - 1; i > from; i--) if(PDFI_SIZE.test(T[i].s)) return i;
+  return -1;
+}
+// a row's first line -> its fixed parts (article, desc words, pack, size)
+function pdfiStart(L, mode){
+  const T = L.t;
+  if(mode === "detail"){
+    if(T.length < 5 || !PDFI_LINE.test(T[0].s) || !PDFI_LONG.test(T[1].s)) return null;
+    let ai = 1, upc = "";
+    if(PDFI_LONG.test(T[2].s)){ upc = T[1].s; ai = 2; }
+    const si = pdfiSizeIdx(T, ai + 1);
+    if(si < 0 || !/^\d+$/.test(T[si - 1].s) || si - 1 <= ai) return null;
+    return { mode, x0:T[0].x, line:pdfiNum(T[0].s), upc, art:T[ai].s, desc:T.slice(ai + 1, si - 1),
+             pack:T[si - 1].s, size:T[si].s, descX0:T[ai].x + T[ai].w, packX:T[si - 1].x,
+             sizeX:T[si].x, pool:T.slice(si + 1), y:L.y, lastY:L.y, more:[] };
+  }
+  if(T.length < 4 || !PDFI_ART.test(T[0].s)) return null;
+  const si = pdfiSizeIdx(T, 1);
+  if(si < 0 || !/^\d+$/.test(T[si - 1].s) || si - 1 <= 0) return null;
+  return { mode, x0:T[0].x, art:T[0].s, desc:T.slice(1, si - 1), pack:T[si - 1].s, size:T[si].s,
+           descX0:T[0].x + T[0].w, packX:T[si - 1].x, sizeX:T[si].x,
+           pool:T.slice(si + 1), y:L.y, lastY:L.y, more:[] };
+}
+// numbers/err/PR/reason from everything right of the size column
+function pdfiFinish(r){
+  const pool = r.pool.slice().sort((a,b)=> (a.x - b.x) || (b.y - a.y));
+  const nums = [], rest = [];
+  pool.forEach(t=>{
+    const v = pdfiNum(t.s);
+    const want = r.mode === "detail" ? 2 : 3;
+    if(v !== null && nums.length < want) nums.push(v); else rest.push(t);
+  });
+  const desc = r.desc.concat(r.more).map(t=>t.s).join(" ").replace(/\s+/g, " ").trim();
+  const o = { art:r.art, desc, pack:r.pack, size:r.size };
+  if(r.mode === "detail"){
+    o.line = r.line; o.upc = r.upc;
+    o.ord = nums.length > 0 ? nums[0] : null;
+    o.dr  = nums.length > 1 ? nums[1] : null;
+    const e = rest.find(t=>/^\d{3}$/.test(t.s));
+    o.err = e ? e.s : null;
+    o.pr = rest.some(t=>t.s === "PR");
+  }else{
+    o.ord  = nums.length > 0 ? nums[0] : null;
+    o.ship = nums.length > 1 ? nums[1] : null;
+    o.diff = nums.length > 2 ? nums[2] : null;
+    o.reason = rest.slice().sort((a,b)=> (b.y - a.y) || (a.x - b.x)).map(t=>t.s).join(" ").trim();
+  }
+  return o;
+}
+function pdfiDone(r){
+  const want = r.mode === "detail" ? 2 : 3;
+  return r.pool.filter(t=>pdfiNum(t.s) !== null).length >= want;
+}
+function pdfInvParse(pages){
+  const out = { inv:"", date:"", cust:"", pages:(pages || []).length,
+                detail:{ rows:[], totals:{}, seen:false },
+                summary:{ rows:[], totals:null, seen:false } };
+  let mode = "", dept = "";
+  (pages || []).forEach((items, pi)=>{
+    const page = pi + 1;
+    let inTable = false, hdrSeen = false, cur = null;
+    const close = ()=>{
+      if(!cur) return;
+      const o = pdfiFinish(cur); o.page = page;
+      if(cur.mode === "detail"){ o.dept = dept; out.detail.rows.push(o); }
+      else out.summary.rows.push(o);
+      cur = null;
+    };
+    pdfiLines(items).forEach(L=>{
+      const tx = L.text;
+      let m;
+      if((m = tx.match(/Invoice\s+Number\s*:?\s*(\d{5,})/i)) && !out.inv) out.inv = m[1];
+      if((m = tx.match(/Invoice\s+Date\s*:?\s*(\d{1,2}[.\-\/][A-Za-z]{3}[.\-\/]\d{4})/i)) && !out.date) out.date = m[1];
+      if((m = tx.match(/Customer\s*:?\s*([A-Za-z0-9]+)/i)) && !out.cust) out.cust = m[1];
+      if((m = tx.match(/Page\s+\d+\s+of\s+(\d+)/i))) out.pages = Math.max(out.pages, Number(m[1]) || 0);
+      if(/^DEPARTMENT\s*:/i.test(tx) && !/Department\s+Total/i.test(tx)){
+        close(); dept = tx.replace(/^DEPARTMENT\s*:\s*/i, "").trim();
+        mode = "detail"; out.detail.seen = true; inTable = hdrSeen; return;
+      }
+      if(/SHORT\s+SUMMARY/i.test(tx)){ close(); mode = "summary"; out.summary.seen = true; inTable = false; return; }
+      if(/\bUPC\b/i.test(tx) && /Article/i.test(tx)){ close(); if(mode !== "summary") mode = "detail"; inTable = hdrSeen = true; return; }
+      if(mode === "summary" && /Article/i.test(tx) && /Description/i.test(tx)){ close(); inTable = hdrSeen = true; return; }
+      if(/^(No\.|Qty|Code|Cost|Price|\(%\)|\s)+$/i.test(tx)){ return; }        // 2nd header line
+      if(/Department\s+Total/i.test(tx)){
+        close();
+        const n = L.t.map(t=>pdfiNum(t.s)).filter(v=>v !== null);
+        if(n.length >= 2) out.detail.totals[dept] = { ord:n[0], dr:n[1] };
+        inTable = false; return;
+      }
+      if(mode === "summary" && /^Totals\b/i.test(tx)){
+        close();
+        const n = L.t.map(t=>pdfiNum(t.s)).filter(v=>v !== null);
+        if(n.length >= 3) out.summary.totals = { ord:n[0], ship:n[1], diff:n[2] };
+        inTable = false; return;
+      }
+      if(!inTable || !mode) return;
+      const st = pdfiStart(L, mode);
+      if(st){ close(); cur = st; return; }
+      if(!cur) return;
+      // a line under a row: either the row's missing numbers (numbers can sit on
+      // the 2nd line when the description wraps) or more description words
+      const inDesc = L.t.every(t=> t.x >= cur.descX0 - 1 && t.x + t.w <= cur.packX + 1)
+        // or, when positions are only estimates: starts right of the row's first
+        // column and stays left of the size column
+        || (L.t[0].x > cur.x0 + 5 && L.t[L.t.length - 1].x < cur.sizeX);
+      if(!pdfiDone(cur) && cur.lastY - L.y < 24){
+        const want = (cur.mode === "detail" ? 2 : 3) - cur.pool.filter(t=>pdfiNum(t.s) !== null).length;
+        const right = L.t.filter(t=>t.x >= cur.packX - 1);
+        if(right.filter(t=>pdfiNum(t.s) !== null).length >= want){
+          L.t.forEach(t=>{ if(t.x >= cur.packX - 1) cur.pool.push(t); else cur.more.push(t); });
+        }else{
+          // positions unreliable (text glued into one long item): the row's
+          // numbers are the LAST ones on the line; reason words may follow them
+          let end = L.t.length;
+          while(end > 0 && pdfiNum(L.t[end - 1].s) === null) end--;
+          let beg = end, got = 0;
+          while(beg > 0 && got < want && pdfiNum(L.t[beg - 1].s) !== null){ beg--; got++; }
+          L.t.forEach((t, i)=>{ if(i >= beg) cur.pool.push(t); else cur.more.push(t); });
+        }
+        cur.lastY = L.y; return;
+      }
+      if(inDesc && cur.lastY - L.y < 14){ cur.more = cur.more.concat(L.t); cur.lastY = L.y; return; }
+      close();
+    });
+    close();
+  });
+  return out;
+}
+/* Prove the read. Per section: "ok" (every row complete and the printed totals
+   match), "fail" (rows or totals don't add up -- never file as good), or
+   "absent" (the section isn't in this PDF). */
+function pdfInvCheck(P){
+  const res = { detail:"absent", summary:"absent", why:[] };
+  const D = P && P.detail, S = P && P.summary;
+  if(D && (D.rows.length || Object.keys(D.totals).length)){
+    let ok = true;
+    const sums = {};
+    D.rows.forEach(r=>{
+      if(!r.art || !r.desc || r.ord === null || r.dr === null){ ok = false; res.why.push("detail row " + (r.line || r.art) + " incomplete"); }
+      const s = sums[r.dept] || (sums[r.dept] = { ord:0, dr:0 });
+      s.ord += r.ord || 0; s.dr += r.dr || 0;
+    });
+    const depts = new Set(Object.keys(sums).concat(Object.keys(D.totals)));
+    depts.forEach(d=>{
+      const s = sums[d] || { ord:0, dr:0 }, t = D.totals[d];
+      if(!t){ ok = false; res.why.push("no Department Total for " + (d || "?")); return; }
+      if(pdfiR3(s.ord) !== pdfiR3(t.ord) || pdfiR3(s.dr) !== pdfiR3(t.dr)){
+        ok = false; res.why.push((d || "?") + " rows " + pdfiR3(s.ord) + "/" + pdfiR3(s.dr) + " vs total " + t.ord + "/" + t.dr);
+      }
+    });
+    res.detail = ok ? "ok" : "fail";
+  }
+  if(S && (S.rows.length || S.totals)){
+    let ok = true;
+    const s = { ord:0, ship:0, diff:0 };
+    S.rows.forEach(r=>{
+      if(!r.art || !r.desc || r.ord === null || r.ship === null || r.diff === null){ ok = false; res.why.push("summary row " + r.art + " incomplete"); return; }
+      if(pdfiR3(r.ord - r.ship) !== pdfiR3(r.diff)){ ok = false; res.why.push("summary row " + r.art + " diff"); }
+      s.ord += r.ord; s.ship += r.ship; s.diff += r.diff;
+    });
+    const t = S.totals;
+    if(!t){ ok = false; res.why.push("no summary Totals"); }
+    else if(pdfiR3(s.ord) !== pdfiR3(t.ord) || pdfiR3(s.ship) !== pdfiR3(t.ship) || pdfiR3(s.diff) !== pdfiR3(t.diff)){
+      ok = false; res.why.push("summary rows " + pdfiR3(s.ord) + "/" + pdfiR3(s.ship) + "/" + pdfiR3(s.diff) + " vs Totals " + t.ord + "/" + t.ship + "/" + t.diff);
+    }
+    res.summary = ok ? "ok" : "fail";
+  }
+  return res;
+}
+/* PDFINV-PARSER-END */
+
+/* ---- v154: PDF + reads the PDF's own text first ---------------------------
+   The supplier's PDF carries the exact text the DC's system printed. PDF.js
+   (loaded from cdnjs only the first time PDF + is used; sw.js keeps it) pulls
+   that text in the browser -- no upload, no waiting -- and the parser above
+   turns it into rows:
+     DETAIL section (per department)  -> Shipped tab  (ord = Ord Qty, ship = DR Qty)
+     SHORT SUMMARY section            -> Shorted tab  (quantities exactly as printed)
+   Each section is filed only when its rows add up to the totals printed on the
+   PDF. A section that doesn't add up goes to the old Gemini PDF read (queued,
+   retried); if that fails too, the PDF's own rows are filed marked "need a
+   look". A PDF with neither section (a scan, another layout) takes the old
+   path for the tab you're on. Nothing is ever filed as a good read unchecked. */
+const PDFJS_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+let _pdfjsP = null;
+function pdfjsLoad(){
+  const have = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
+  if(have) return Promise.resolve(have);
+  if(_pdfjsP) return _pdfjsP;
+  _pdfjsP = new Promise((res, rej)=>{
+    const s = document.createElement("script");
+    s.src = PDFJS_BASE + "pdf.min.js"; s.async = true;
+    const t = setTimeout(()=>rej(new Error("PDF reader didn't load")), 20000);
+    s.onload = ()=>{
+      clearTimeout(t);
+      const L = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
+      if(!L || !L.getDocument) return rej(new Error("PDF reader didn't load"));
+      try{ L.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "pdf.worker.min.js"; }catch(e){}
+      res(L);
+    };
+    s.onerror = ()=>{ clearTimeout(t); rej(new Error("PDF reader didn't load")); };
+    document.head.appendChild(s);
+  });
+  _pdfjsP.catch(()=>{ _pdfjsP = null; });
+  return _pdfjsP;
+}
+// every page's text items {s,x,y,w}; isEvalSupported:false = no generated code
+async function pdfTextItems(file){
+  const L = await pdfjsLoad();
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const doc = await L.getDocument({ data:buf, isEvalSupported:false, disableFontFace:true }).promise;
+  const out = [];
+  try{
+    for(let p = 1; p <= doc.numPages; p++){
+      const tc = await (await doc.getPage(p)).getTextContent();
+      out.push((tc.items || []).filter(it=>it && it.str && it.str.trim())
+        .map(it=>({ s:it.str, x:it.transform[4], y:it.transform[5], w:it.width || 0 })));
+    }
+  }finally{ try{ doc.destroy(); }catch(e){} }
+  return out;
+}
+// parser row -> the same row shape every other route files (no rounding)
+function pdfToRow(r, kind, flag){
+  const row = aiRowToRow({ art:r.art, desc:r.desc, pack:r.pack, size:r.size, ord:null, ship:null });
+  const ord = r.ord, ship = (kind === "shipped") ? r.dr : r.ship;
+  row.ord = (ord == null) ? null : ord;
+  row.ship = (ship == null) ? null : ship;
+  row.diff = (row.ord !== null && row.ship !== null) ? pdfiR3(row.ord - row.ship) : null;
+  row.reason = (kind === "shorted") ? String(r.reason || "") : (r.err ? String(r.err) : "");
+  row.conf = "pdf";
+  row.ok = !flag && !!(row.art && row.art !== "?" && row.desc.length > 1 && row.ord !== null && row.ship !== null);
+  return row;
+}
+// one CatCaddy page per PDF page, per section
+function pdfPagesOf(P, rows, kind, flag){
+  const by = {};
+  rows.forEach(r=>{ (by[r.page] = by[r.page] || []).push(r); });
+  return Object.keys(by).sort((a,b)=>a - b).map(pg=>({
+    kind, head:{ inv:P.inv, date:P.date, cust:P.cust, page:String(pg), pages:String(P.pages || "") },
+    rows: by[pg].map(r=>pdfToRow(r, kind, flag))
+  }));
+}
+function pdfFilePages(pages){
+  pages.forEach(pg=>ingestOrder(pg.rows, pg.head, "", "PDF", "", pg.kind, ""));
+}
+// a Gemini fallback that failed / was dropped: file the PDF's own rows, flagged
+function pdfFileFlagged(job){
+  if(!job || !job.localPages || !job.localPages.length) return false;
+  const pages = job.localPages; job.localPages = null;
+  pdfFilePages(pages);
+  const n = pages.reduce((a,p)=>a + p.rows.length, 0);
+  toast((job.kind === "shipped" ? "Shipped" : "Shorted") + " · " + n + " rows from the PDF · totals didn't match, check them");
+  return true;
+}
+async function pdfLocalUpload(file){
+  const tabKind = (activeKind === "shipped") ? "shipped" : "shorted";
+  const queueGemini = (kind, extra)=>{
+    aiQ.push(Object.assign({ id:"aj" + (++aiSeq), file, pdf:true, how:"PDF", kind,
+                             status:"queued", msg:"", retryable:true, tries:0 }, extra || {}));
+    aiRenderQueue(); aiPump();
+  };
+  toast("Reading the PDF…");
+  let P = null, C = null;
+  try{ P = pdfInvParse(await pdfTextItems(file)); C = pdfInvCheck(P); }
+  catch(err){ try{ queueError("PDFLOCAL error | " + String((err && err.message) || err).slice(0,200)); }catch(e){} }
+  if(!C || (C.detail === "absent" && C.summary === "absent")){
+    toast("Couldn't read this PDF directly — sending it to the reader");
+    queueGemini(tabKind);
+    return;
+  }
+  if(C.why.length){ try{ queueError("PDFLOCAL check | #" + (P.inv || "?") + " | " + C.detail + "/" + C.summary + " | " + C.why.slice(0,6).join("; ")); }catch(e){} }
+  const secs = [
+    { kind:"shipped", st:C.detail,  rows:P.detail.rows },
+    { kind:"shorted", st:C.summary, rows:P.summary.rows }
+  ].filter(s=>s.st !== "absent");
+  const good = [], fall = [];
+  secs.forEach(s=>{ if(s.st === "ok") good.push(s); else fall.push(s); });
+  const kinds = secs.map(s=>s.kind);
+  const key = P.inv || ("unknown-" + ymdLocal(new Date()));
+  const go = async (replace)=>{
+    if(replace){
+      const all = orders(), inv = all.find(x=>x.inv === key);
+      if(inv){
+        inv.pages.filter(p=>kinds.includes(pageKind(p))).forEach(p=>invTombPage(key, p.fp));
+        inv.pages = inv.pages.filter(p=>!kinds.includes(pageKind(p)));
+        saveOrders(all);
+        await new Promise(r=>setTimeout(r, 5));      // new pages must be newer than the tombstones
+      }
+    }
+    let shipN = 0, shortN = 0;
+    good.forEach(s=>{
+      const pages = pdfPagesOf(P, s.rows, s.kind, false);
+      pdfFilePages(pages);
+      if(s.kind === "shipped") shipN = pages.length; else shortN = pages.length;
+    });
+    fall.forEach(s=>{
+      const local = pdfPagesOf(P, s.rows, s.kind, true);
+      const only = local.map(p=>p.head.page);
+      queueGemini(s.kind, { localPages: local, onlyPages: only.length ? only : null });
+    });
+    const bits = ["#" + (P.inv || "no invoice #")];
+    if(shipN) bits.push("Shipped " + shipN + " page" + (shipN === 1 ? "" : "s"));
+    if(shortN) bits.push("Shorted " + shortN + " page" + (shortN === 1 ? "" : "s"));
+    if(good.length) bits.push("totals match");
+    if(fall.length) bits.push(fall.map(s=>s.kind === "shipped" ? "Shipped" : "Shorted").join(" + ") +
+                              " didn't add up — reading again");
+    toast(bits.join(" · "));
+  };
+  const inv = orders().find(x=>x.inv === key);
+  const have = inv ? kinds.filter(k=>pagesOfKind(inv, k).length) : [];
+  if(have.length){
+    const names = have.map(k=>k === "shipped" ? "Shipped" : "Shorted").join(" and ");
+    appConfirm("Replace this invoice?",
+      invNoLabel({ inv:key }) + " already has " + names + " pages. Replace them with this PDF?",
+      "Replace", ()=>{ go(true); },
+      { cancelLabel:"Cancel", onCancel:()=>toast("Kept what you had") });
+    return;
+  }
+  go(false);
 }
 
 function aiReady(){
@@ -11228,7 +11648,9 @@ async function aiPump(){
   if(res.status === "ok" && job.pdf){
     const i = aiQ.indexOf(job); if(i >= 0) aiQ.splice(i, 1);
     aiRenderQueue();
-    const r = invPromptApply(res.pages, job.kind, "PDF");
+    // v154: a fallback for one section keeps only that section's PDF pages
+    const keep = job.onlyPages ? res.pages.filter(pg=>{ const n = String(pg.page || "").replace(/\D/g, ""); return !n || job.onlyPages.includes(n); }) : res.pages;
+    const r = invPromptApply(keep, job.kind, "PDF");
     if(!r.pages) toast("No rows found in the PDF");
     else toast("PDF \u00b7 " + r.pages + " page" + (r.pages === 1 ? "" : "s") + " \u00b7 " + r.rows + " rows" +
                (r.bad ? " \u00b7 " + r.bad + " need a look" : ""));
@@ -11251,8 +11673,13 @@ async function aiPump(){
       // out of auto-retries (or a hard error like quota/bad key) -> manual Retry.
       job.status = "failed";
       job.msg = res.msg || "Failed";
-      aiRenderQueue();
-      toast(res.msg || "Read failed");
+      if(job.localPages){                  // v154: file the PDF's own read, flagged
+        const i = aiQ.indexOf(job); if(i >= 0) aiQ.splice(i, 1);
+        aiRenderQueue(); pdfFileFlagged(job);
+      }else{
+        aiRenderQueue();
+        toast(res.msg || "Read failed");
+      }
     }
   }
   aiBusy = false;
@@ -11294,8 +11721,8 @@ document.getElementById("aiQueue").addEventListener("click", e=>{
   const b = e.target.closest(".aiq-btn"); if(!b) return;
   const j = aiQ.find(x=>x.id === b.dataset.aj); if(!j) return;
   if(b.dataset.act === "retry"){ j.status = "queued"; j.msg = ""; j.tries = 0; aiRenderQueue(); aiPump(); }
-  else if(b.dataset.act === "cancel"){ j.cancelled = true; if(j.ctrl) try{ j.ctrl.abort(); }catch(e){} const i = aiQ.indexOf(j); if(i >= 0) aiQ.splice(i, 1); aiRenderQueue(); }
-  else{ const i = aiQ.indexOf(j); if(i >= 0) aiQ.splice(i, 1); aiRenderQueue(); }
+  else if(b.dataset.act === "cancel"){ j.cancelled = true; if(j.ctrl) try{ j.ctrl.abort(); }catch(e){} const i = aiQ.indexOf(j); if(i >= 0) aiQ.splice(i, 1); aiRenderQueue(); pdfFileFlagged(j); }
+  else{ const i = aiQ.indexOf(j); if(i >= 0) aiQ.splice(i, 1); aiRenderQueue(); pdfFileFlagged(j); }
 });
 document.getElementById("apPaste").addEventListener("click", ()=>{ closeAddPage(); openPaste(); });
 
@@ -11591,7 +12018,7 @@ function confBadge(r){
       '. Check the page.</b>';
   else if(r.conf === "photo")
     base = '<b class="warn">Only the photo saw this row \u2014 check it.</b>';
-  else if(r.conf === "ai") base = "";
+  else if(r.conf === "ai" || r.conf === "pdf") base = "";
   else base = '<b class="dimtag">text only</b>';
   let mem = "";
   if(r.memFlag) mem = '<b class="warn">Differs from usual \u2014 check.</b>';
@@ -11730,7 +12157,7 @@ function ingestOrder(rows, head, img, how, rawText, kind, prov){
       '</div>';
     return;
   }
-  const memStat = applyArtMemory(rows);
+  const memStat = (how === "PDF" && !prov) ? null : applyArtMemory(rows);   // v154: exact PDF read
   const all = orders();
   let key = head.inv;
   // a page whose invoice # didn't read is filed under one per-day bucket so
@@ -13811,7 +14238,7 @@ function rkAddManual(){
 function rkClaim(id){
   const it = rkState.items.find(x=>x.id===id); if(!it) return;
   const me = deviceInfo().id;
-  if(it.claimId === me){ it.claimId=""; it.claimBy=""; }     // release my own
+  if(rkIsMine(it, me)){ it.claimId=""; it.claimBy=""; }      // release my own (v153: incl. passed to me)
   else { it.claimId = me; it.claimBy = rkMeName(); }          // claim or take over
   it.ts = Date.now();
   rkTouch();
@@ -14184,30 +14611,39 @@ function renderRestock(){
   const me = deviceInfo().id;
 
   (items||[]).forEach(function(x){ if(x.table && !RK_BY_ID[x.table]){ x.table="root"; x.ec=true; } });   // migrate the removed endcap table
+  if(rkSel){                                   // v153: a selected row that left the board drops out
+    const _ids = new Set((items||[]).map(x=>x.id));
+    Array.from(rkSel).forEach(id=>{ if(!_ids.has(id)) rkSel.delete(id); });
+    if(!rkSel.size) rkSel = null;
+  }
   const claimed = items.filter(x=>x.claimId).length;
   const _tb = document.getElementById("rkTopbar");
   if(_tb){
-    if(rkTopbarOn()){
+    if(rkTopbarOn() || rkSel){                 // v153: selecting shows the bar even if counters are off
       _tb.style.display = "";
       const _un = items.filter(x=>!x.claimId).length;
-      const _mineN = items.filter(x=>x.claimId===me).length;
+      const _mineN = items.filter(x=>rkIsMine(x, me)).length;
       const _fr = rkFreshCnt() ? " rk-segfresh" : "";
       const _nb = rkFreshCnt() ? '<span class="rk-segnew">NEW</span>' : "";
       _tb.innerHTML =
         '<div class="rk-seg'+(rkFilter==="all"?" on":"")+_fr+'" onclick="rkSetFilter(\'all\')">'+_nb+'<strong>'+items.length+'</strong><span class="rk-lab">ITEMS</span></div>'+
         '<div class="rk-seg'+(rkFilter==="unclaimed"?" on":"")+_fr+'" onclick="rkSetFilter(\'unclaimed\')">'+_nb+'<strong>'+_un+'</strong><span class="rk-lab">UNCLAIMED</span></div>'+
         '<div class="rk-seg'+(rkFilter==="mine"?" on":"")+'" onclick="rkSetFilter(\'mine\')"><strong>'+_mineN+'</strong><span class="rk-lab">MINE</span></div>'+
-        '<div class="rk-sy" onclick="rkSync(true)" style="cursor:pointer" title="Tap to sync now">'+
+        (rkSel
+          ? '<div class="rk-sy rk-pass" onclick="rkPassOpen()" title="Pass to\u2026" role="button" aria-label="Pass to">'+
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 4 20 9 15 14"/><path d="M20 9H9a5 5 0 0 0-5 5v3"/></svg>'+
+              '<span class="rk-lab">Pass '+rkSel.size+'</span></div>'
+          : '<div class="rk-sy" onclick="rkSync(true)" style="cursor:pointer" title="Tap to sync now">'+
           (rkDirty
             ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="rk-lab">'+(rkOffline?'Offline':'Saving\u2026')+'</span>'
             : '<svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg><span class="rk-lab">'+(rkState.updatedAt?'Synced':'Nothing yet')+'</span>')+
-        '</div>';
+        '</div>');
     } else { _tb.style.display = "none"; _tb.innerHTML = ""; }
   }
 
   let viewItems = items;
   if(rkFilter==="unclaimed") viewItems = items.filter(x=>!x.claimId);
-  else if(rkFilter==="mine") viewItems = items.filter(x=>x.claimId===me);
+  else if(rkFilter==="mine") viewItems = items.filter(x=>rkIsMine(x, me));
   const host = document.getElementById("rkTables");
   const _rkOrder = RK_TABLES.slice().sort((a,b)=>{ const ea=viewItems.filter(x=>x.table===a.id).length===0, eb=viewItems.filter(x=>x.table===b.id).length===0; return ea===eb?0:(ea?1:-1); });
   if(host) host.innerHTML = _rkOrder.map(t=>{
@@ -14279,7 +14715,7 @@ function rkEditQty(id){
   setTimeout(_selQ, 360);     // belt-and-suspenders re-select after layout settles
 }
 function rkRow(x, me){
-  const mine = x.claimId && x.claimId===me;
+  const mine = rkIsMine(x, me);              // v153: also "@my name" (passed to me)
   const other = x.claimId && !mine;
   const tags = x.tags || [];
   const packAll   = tags.filter(t=>nmTagKind(t)==="pack");
@@ -14312,7 +14748,9 @@ function rkRow(x, me){
   } else {
     claimCell = '<button class="rk-claim" onclick="rkClaim(\''+x.id+'\')">Claim</button>';
   }
-  return '<div class="rk-row'+(x.claimId?' rk-claimed':'')+(rkEditId===x.id?' rk-editing':'')+(rkFreshItem(x)?' rk-fresh':'')+'" id="rkrow-'+x.id+'">'+
+  const selOn = !!(rkSel && rkSel.has(x.id));
+  const ck = rkSel ? '<span class="rk-ck'+(selOn?' on':'')+'"><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg></span>' : '';
+  return '<div class="rk-row'+(x.claimId?' rk-claimed':'')+(rkEditId===x.id?' rk-editing':'')+(rkFreshItem(x)?' rk-fresh':'')+(selOn?' rk-selon':'')+'" id="rkrow-'+x.id+'">'+ck+
       '<div class="rk-left"><strong>'+esc(x.name)+'</strong>'+bulkB+brandB+wtB+pkB+'</div>'+
       '<div class="rk-mid">'+orgB+ecB+newB+'</div>'+
       '<div class="rk-ctl">'+qtyChip+claimCell+
@@ -14849,7 +15287,7 @@ document.addEventListener("visibilitychange", ()=>{
    is the phone's name — the same one Restock and Claims already use. */
 
 const KEY_HANDOFF   = "label_handoff_v1";
-const HO_ASSIGNEES  = ["You","Morning lead","Evening shift","Produce team","Overnight crew","Backroom crew"];
+// v153: "For" = Everyone + approved people — see hoAssignees() (was fixed groups)
 const HO_LOC        = ["Floor","Backroom","Wet case","Cooler","Front end"];
 
 let hoState  = hoLoad();
@@ -15227,7 +15665,7 @@ function hoOpenAdd(){
       '<div class="ho-field"><label>Spot (optional)</label>'+
         '<input type="text" id="hoFSpot" placeholder="e.g. Run 4 \u00b7 Wet wall   \u00b7   Pod 2   \u00b7   Receiving" autocomplete="off"></div>'+
       '<div class="ho-field"><label>For</label><select id="hoFFor">'+
-        HO_ASSIGNEES.map(a=>'<option>'+esc(a)+'</option>').join("")+'</select></div>'+
+        hoAssignees().map(a=>'<option>'+esc(a)+'</option>').join("")+'</select></div>'+
       '<div class="ho-postingas">Posting as <b>'+esc(hoMeName())+'</b>'+
         '<span class="edit" id="hoFRename">rename this phone</span></div>'+
       '<div class="ho-sheet-actions">'+
@@ -15275,6 +15713,12 @@ function hoOpenAdd(){
     toast("Note added \u2014 sync to share it");
   };
   setTimeout(()=>title.focus(), 250);
+  loadRoster(true).then(()=>{                      // v153: fresh approved names
+    const sel = sheet.querySelector("#hoFFor"); if(!sel || !scrim.classList.contains("show")) return;
+    const cur = sel.value;
+    sel.innerHTML = hoAssignees().map(a=>'<option>'+esc(a)+'</option>').join("");
+    sel.value = hoAssignees().indexOf(cur) >= 0 ? cur : "Everyone";
+  });
 }
 
 /* ---- assignee sheet ---- */
@@ -15282,12 +15726,341 @@ function hoOpenAssign(id){
   const n = hoState.notes.find(x=>x.id===id); if(!n) return;
   const scrim = document.getElementById("hoMenuScrim"); if(!scrim) return;
   scrim.innerHTML = '<div class="ho-menu"><div class="mtitle">Pass this to\u2026</div>'+
-    HO_ASSIGNEES.map(a=>'<button type="button" data-a="'+esc(a)+'"><span class="adot"></span>'+esc(a)+
+    hoAssignees().map(a=>'<button type="button" data-a="'+esc(a)+'"><span class="adot"></span>'+esc(a)+
       (a===n.assignee ? '<span class="tick"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>' : '')+
       '</button>').join("")+'</div>';
   scrim.classList.add("show");
   scrim.querySelectorAll(".ho-menu button").forEach(b=>b.onclick = ()=>{ hoSetAssignee(id, b.dataset.a); hoCloseScrim(scrim); });
   scrim.onclick = e=>{ if(e.target===scrim) hoCloseScrim(scrim); };
+  if(Date.now() - (hoOpenAssign._at||0) > 60000){ hoOpenAssign._at = Date.now();   // v153: fresh approved names, redraw if still open
+    loadRoster(true).then(()=>{ if(scrim.classList.contains("show") && scrim.querySelector(".ho-menu")) hoOpenAssign(id); }); }
+}
+
+/* ============================================================
+   PUSH NOTIFICATIONS (v153) — Firebase Cloud Messaging
+   ============================================================
+   The phone side. Settings → Notifications → Turn on:
+     1. asks the phone for permission (must be the FIRST thing in the tap, or
+        iPhone refuses),
+     2. loads the Firebase SDK from gstatic (only now — it's never loaded for
+        people who leave notifications off),
+     3. registers this browser with Firebase (installation id = FID) using our
+        own sw.js — there's no firebase-messaging-sw.js; sw.js shows the
+        notification itself,
+     4. sends FID + switches to the Sheet (pushRegister) → "Push" tab.
+   The Firebase web config + Web Push key live on the Sheet (CatCaddy → Set up
+   notifications…) and come down via pushConfig, so nothing is baked in here.
+   On every launch with notifications on, pushRefresh() re-registers quietly so
+   an expired or changed id is replaced. The Sheet decides who gets what; this
+   phone never notifies itself. iPhone: only works from the Home Screen app
+   (iOS 16.4+), never a Safari tab. */
+const KEY_PUSH     = "label_push_v1";        // { on, fid, prefs, sentAt, dirty }
+const KEY_PUSH_CFG = "label_push_cfg_v1";    // cached web config from the Sheet
+const PUSH_FB_VER  = "13.1.0";
+const PUSH_KINDS = [
+  ["hoNew",   "New handoff note",          "Any new note on the Handoff board."],
+  ["hoMine",  "Handoff note for you",      "A note is for you, or passed to you."],
+  ["rkPass",  "Restock passed to you",     "Someone passes you restock items."],
+  ["rkClaim", "Restock claimed",           "Someone claims an item on the Restock board."],
+  ["share",   "Scrap list shared with you","Someone shares a Loop or Flashfood list with you."],
+  ["short",   "Shorted invoice added",     "A Shorted page is added on Inventory."]
+];
+function pushLoad(){
+  let s = null; try{ s = JSON.parse(localStorage.getItem(KEY_PUSH)||"null"); }catch(e){}
+  s = s && typeof s === "object" ? s : {};
+  const prefs = {}; PUSH_KINDS.forEach(k=>{ prefs[k[0]] = !(s.prefs && s.prefs[k[0]] === false); });
+  return { on: !!s.on, fid: String(s.fid||""), prefs, sentAt: +s.sentAt||0, dirty: !!s.dirty };
+}
+function pushSaveSt(s){ try{ localStorage.setItem(KEY_PUSH, JSON.stringify(s)); }catch(e){} }
+function pushIsIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); }
+function pushStandalone(){
+  try{ return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }catch(e){ return false; }
+}
+function pushPlatform(){
+  const u = navigator.userAgent;
+  return (pushIsIOS() ? "iOS" : /Android/.test(u) ? "Android" : "Other") + (pushStandalone() ? " app" : " browser");
+}
+// "ok" | "ios-install" | "unsupported"
+function pushSupport(){
+  const has = ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
+  if(has) return "ok";
+  if(pushIsIOS() && !pushStandalone()) return "ios-install";
+  return "unsupported";
+}
+function pushPerm(){ try{ return ("Notification" in window) ? Notification.permission : "denied"; }catch(e){ return "denied"; } }
+
+async function pushGetCfg(){
+  const d = await callProxy({ action:"pushConfig" });
+  if(d && d.ok && d.cfg && d.cfg.vapidKey){
+    try{ localStorage.setItem(KEY_PUSH_CFG, JSON.stringify(d.cfg)); }catch(e){}
+    return d.cfg;
+  }
+  const e = new Error((d && d.error) || "no config");
+  e.pushCode = (d && d.code === "NOPUSH") ? "NOPUSH" : "OLDSCRIPT";   // a v113 script falls through to its scan sync
+  throw e;
+}
+let _pushFb = null;
+async function pushFirebase(cfg){
+  if(_pushFb) return _pushFb;
+  const base = "https://www.gstatic.com/firebasejs/" + PUSH_FB_VER + "/";
+  const A = await import(base + "firebase-app.js");
+  const M = await import(base + "firebase-messaging.js");
+  if(!(await M.isSupported())){ const e = new Error("unsupported"); e.pushCode = "UNSUPPORTED"; throw e; }
+  const app = (A.getApps().find(a=>a.name==="catcaddy")) || A.initializeApp({
+    apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId,
+    storageBucket: cfg.storageBucket, messagingSenderId: cfg.messagingSenderId, appId: cfg.appId }, "catcaddy");
+  _pushFb = { M, msg: M.getMessaging(app) };
+  return _pushFb;
+}
+// register() hands the FID to onRegistered, not as a return value.
+async function pushRegisterFid(cfg){
+  const fb = await pushFirebase(cfg);
+  const reg = await navigator.serviceWorker.ready;
+  return await new Promise((res, rej)=>{
+    let done = false, un = null;
+    const fin = (err, fid)=>{ if(done) return; done = true; try{ un && un(); }catch(e){} err ? rej(err) : res(fid); };
+    try{ un = fb.M.onRegistered(fb.msg, fid=> fin(null, fid)); }catch(e){ return fin(e); }
+    fb.M.register(fb.msg, { vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg }).catch(fin);
+    setTimeout(()=> fin(new Error("Firebase didn't answer")), 25000);
+  });
+}
+async function pushSendReg(st){
+  const d = await callProxy({ action:"pushRegister", fid: st.fid, prefs: st.prefs,
+    meName: rkMeName(), platform: pushPlatform() });
+  if(!d || !d.ok){ const e = new Error((d && d.error) || "register failed"); if(d && !("ok" in d)) e.pushCode = "OLDSCRIPT"; throw e; }
+  st.sentAt = Date.now(); st.dirty = false; pushSaveSt(st);
+  return st;
+}
+function pushErrText(e){
+  // callProxy throws ok:false + code as an "auth" error, so NOPUSH arrives as e.code
+  const c = e && (e.pushCode || (e.code === "NOPUSH" ? "NOPUSH" : ""));
+  if(c === "NOPUSH") return "Not set up on the Sheet yet — Faisal needs to run CatCaddy → Set up notifications…";
+  if(c === "OLDSCRIPT") return "Update the Sheet script to v114 first.";
+  if(c === "UNSUPPORTED") return "This browser can't receive notifications.";
+  if(e && e.auth) return authMessage(e);
+  return "Couldn't turn on: " + String((e && e.message) || e || "unknown").slice(0, 120);
+}
+
+let _pushBusy = false;
+// Wired to the button's click — permission is requested before ANY await.
+function pushEnableTap(){
+  if(_pushBusy) return;
+  const sup = pushSupport();
+  if(sup !== "ok"){ pushRender(); return; }
+  if(!proxyUrl()){ toast("Not set up yet — see Settings"); return; }
+  let permP;
+  try{ permP = Notification.requestPermission(); }catch(e){ permP = Promise.resolve(pushPerm()); }
+  _pushBusy = true; pushRender("Turning on…");
+  let errMsg = "";
+  Promise.resolve(permP).then(async perm=>{
+    if(perm !== "granted") return;
+    try{
+      const cfg = await pushGetCfg();
+      const fid = await pushRegisterFid(cfg);
+      const st = pushLoad(); st.on = true; st.fid = fid;
+      await pushSendReg(st);
+      toast("Notifications on for this phone");
+    }catch(e){ errMsg = pushErrText(e); }
+  }).catch(e=>{ errMsg = pushErrText(e); })
+    .then(()=>{ _pushBusy = false; pushRender(errMsg); });
+}
+async function pushDisable(){
+  const st = pushLoad(); st.on = false; st.dirty = false; pushSaveSt(st);
+  pushRender();
+  try{ await callProxy({ action:"pushUnregister" }); }catch(e){}
+  try{ if(_pushFb && _pushFb.M.unregister) await _pushFb.M.unregister(_pushFb.msg); }catch(e){}
+  toast("Notifications off for this phone");
+}
+let _pushPrefT = null;
+function pushSetPref(k, v){
+  const st = pushLoad(); st.prefs[k] = !!v; st.dirty = true; pushSaveSt(st);
+  clearTimeout(_pushPrefT);
+  _pushPrefT = setTimeout(()=>{
+    const s2 = pushLoad();
+    if(!s2.on || !s2.fid || !navigator.onLine) return;   // pushRefresh sends it later
+    pushSendReg(s2).catch(()=>{});
+  }, 700);
+}
+async function pushTestTap(){
+  try{
+    const d = await callProxy({ action:"pushTest" });
+    toast(d && d.ok ? "Test sent — it should pop up in a few seconds" : ((d && d.error) || "Couldn't send a test"));
+  }catch(e){ toast(e && e.auth ? authMessage(e) : "Couldn't reach the server"); }
+}
+// Every launch with notifications on: re-register quietly (ids can change) and
+// re-send when the id changed, a switch is unsent, or it's been a week.
+async function pushRefresh(){
+  const st = pushLoad();
+  if(!st.on || pushSupport() !== "ok" || !proxyUrl() || !navigator.onLine) return;
+  if(pushPerm() !== "granted"){             // blocked in the phone's settings since
+    st.on = false; pushSaveSt(st);
+    try{ await callProxy({ action:"pushUnregister" }); }catch(e){}
+    return;
+  }
+  try{
+    let cfg = null; try{ cfg = JSON.parse(localStorage.getItem(KEY_PUSH_CFG)||"null"); }catch(e){}
+    if(!cfg || !cfg.vapidKey) cfg = await pushGetCfg();
+    const fid = await pushRegisterFid(cfg);
+    const stale = Date.now() - st.sentAt > 7*864e5;
+    if(fid !== st.fid || st.dirty || stale){ st.fid = fid; await pushSendReg(st); }
+  }catch(e){ /* next launch tries again */ }
+}
+
+function pushRender(msg){
+  const box = document.getElementById("pushPanel"); if(!box) return;
+  const note = document.getElementById("pushNote");
+  const onB = document.getElementById("btnPushOn");
+  const list = document.getElementById("pushList");
+  const acts = document.getElementById("pushActs");
+  const st = pushLoad(), sup = pushSupport(), perm = sup === "ok" ? pushPerm() : "denied";
+  const on = st.on && perm === "granted";
+  let t;
+  if(sup === "ios-install") t = "On iPhone, add CatCaddy to your Home Screen first (Share → Add to Home Screen), then open it from there and turn notifications on.";
+  else if(sup !== "ok") t = "This browser can't receive notifications.";
+  else if(perm === "denied") t = "Notifications are blocked for CatCaddy on this phone. Allow them in the phone's settings for this app, then tap Turn on.";
+  else if(on) t = "On for this phone. Pick what you want to hear about:";
+  else t = "Get a notification on this phone (and your watch, if it mirrors the phone) when something needs you.";
+  if(note) note.textContent = msg || t;
+  if(onB){ onB.style.display = (sup === "ok" && !on) ? "" : "none"; onB.disabled = _pushBusy; }
+  if(list){
+    list.style.display = on ? "" : "none";
+    if(on) list.innerHTML = PUSH_KINDS.map(k=>
+      '<label class="rk-lct push-row"><input type="checkbox" data-k="'+k[0]+'"'+(st.prefs[k[0]]?" checked":"")+'>'+
+      '<span><b>'+esc(k[1])+'</b><small>'+esc(k[2])+'</small></span></label>').join("");
+  }
+  if(acts) acts.style.display = on ? "" : "none";
+}
+(function pushWire(){
+  const onB = document.getElementById("btnPushOn"); if(onB) onB.addEventListener("click", pushEnableTap);
+  const off = document.getElementById("btnPushOff"); if(off) off.addEventListener("click", pushDisable);
+  const tst = document.getElementById("btnPushTest"); if(tst) tst.addEventListener("click", pushTestTap);
+  const list = document.getElementById("pushList");
+  if(list) list.addEventListener("change", e=>{ const i = e.target.closest("input[data-k]"); if(i) pushSetPref(i.dataset.k, i.checked); });
+  pushRender();
+  // A tapped notification: sw.js focuses this window and posts the view to open,
+  // or opens a fresh one at ?open=<view>.
+  const openTo = v=>{ v = String(v||""); if(v && document.getElementById("view-"+v)){ try{ rkSelEnd(); }catch(e){} showView(v); } };
+  if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e=>{
+    if(e.data && e.data.type === "catcaddy-open") openTo(e.data.view);
+  });
+  window.addEventListener("load", ()=>{
+    try{
+      const u = new URL(location.href), v = u.searchParams.get("open");
+      if(v){ u.searchParams.delete("open"); history.replaceState(null, "", u.pathname + u.search + u.hash); setTimeout(()=>openTo(v), 300); }
+    }catch(e){}
+    setTimeout(pushRefresh, 4000);
+  });
+})();
+
+/* ============================================================
+   RESTOCK — long-press to select, Pass to… (v153)
+   ============================================================
+   Long-press any restock row → selection mode: a check box on every row, and
+   the topbar's sync cell becomes the Pass icon (same bent arrow as scrap
+   Share). Tap rows to (un)select; unselecting the last one, or leaving the tab,
+   ends it. Pass to… → pick a person (approved Devices names) → each item is
+   claimed FOR them: claimId "@name" (by name, not device — a person may have
+   two phones, and the Sheet sends their notification by name). */
+var rkSel = null;            // Set of item ids while selecting, else null (var: renderRestock/showView read it before this line runs)
+var _rkLp = null;
+function rkMyNames(){
+  const s = new Set();
+  [rkMeName(), deviceInfo().name, meName()].forEach(n=>{ n = String(n||"").trim().toLowerCase(); if(n) s.add(n); });
+  return s;
+}
+function rkIsMine(x, me){
+  const c = String((x && x.claimId) || "");
+  if(!c) return false;
+  if(c === me) return true;
+  return c.charAt(0) === "@" && rkMyNames().has(c.slice(1));
+}
+function rkSelStart(id){
+  rkSel = new Set([id]);
+  try{ navigator.vibrate && navigator.vibrate(15); }catch(e){}
+  renderRestock();
+}
+function rkSelEnd(){ if(!rkSel) return; rkSel = null; renderRestock(); }
+function rkSelToggle(id){
+  if(!rkSel) return;
+  if(rkSel.has(id)) rkSel.delete(id); else rkSel.add(id);
+  if(!rkSel.size){ rkSel = null; }
+  renderRestock();
+}
+/* The finger that long-pressed lifts next — eat only the click that release
+   makes (else it lands on Claim/#/bin). Armed until that pointerup, then live
+   for 150 ms — the release click comes at once, if at all (the row is redrawn
+   under the finger, so often there's none); a person's next tap can't be that
+   fast, so a real tap is never swallowed. */
+var _rkEatArm = false, _rkEatTill = 0;
+function rkEatClick(){ _rkEatArm = true; _rkEatTill = 0; }
+window.addEventListener("pointerup", ()=>{ if(_rkEatArm){ _rkEatArm = false; _rkEatTill = Date.now() + 150; } }, true);
+window.addEventListener("click", e=>{
+  if(_rkEatTill && Date.now() < _rkEatTill){ _rkEatTill = 0; e.preventDefault(); e.stopPropagation(); }
+}, true);
+(function rkLpWire(){
+  const host = document.getElementById("rkTables"); if(!host) return;
+  const cancel = ()=>{ if(_rkLp){ clearTimeout(_rkLp.t); _rkLp = null; } };
+  host.addEventListener("pointerdown", e=>{
+    if(rkSel || (e.button && e.button > 0)) return;
+    const row = e.target.closest(".rk-row"); if(!row || !row.id) return;
+    const id = row.id.replace(/^rkrow-/, "");
+    cancel();
+    _rkLp = { x:e.clientX, y:e.clientY, t:setTimeout(()=>{ _rkLp = null; rkEatClick(); rkSelStart(id); }, 520) };
+  });
+  host.addEventListener("pointermove", e=>{
+    if(_rkLp && (Math.abs(e.clientX-_rkLp.x) > 10 || Math.abs(e.clientY-_rkLp.y) > 10)) cancel();
+  });
+  host.addEventListener("pointerup", cancel);
+  host.addEventListener("pointercancel", cancel);
+  host.addEventListener("contextmenu", e=>{ if(e.target.closest(".rk-row")) e.preventDefault(); });
+  // While selecting, a tap anywhere on a row (Claim, #, bin included) only selects.
+  host.addEventListener("click", e=>{
+    if(!rkSel) return;
+    const row = e.target.closest(".rk-row"); if(!row || !row.id) return;
+    e.preventDefault(); e.stopPropagation();
+    rkSelToggle(row.id.replace(/^rkrow-/, ""));
+  }, true);
+})();
+function rkPassOpen(){
+  if(!rkSel || !rkSel.size) return;
+  const scrim = document.getElementById("rkPassScrim"); if(!scrim) return;
+  const draw = ()=>{
+    const mine = rkMyNames();
+    const names = (_roster||[]).filter(n=> !mine.has(String(n).trim().toLowerCase()));
+    const n = rkSel ? rkSel.size : 0;
+    scrim.innerHTML = '<div class="ho-menu"><div class="mtitle">Pass '+n+' item'+(n===1?'':'s')+' to…</div>'+
+      (names.length
+        ? names.map(a=>'<button type="button" data-a="'+esc(a)+'"><span class="adot"></span>'+esc(a)+'</button>').join("")
+        : '<div class="rk-pass-none">'+(_roster ? 'No other approved people yet.' : 'Loading people…')+'</div>')+
+      '</div>';
+    scrim.querySelectorAll(".ho-menu button[data-a]").forEach(b=>b.onclick = ()=>{ hoCloseScrim(scrim); rkPassTo(b.dataset.a); });
+  };
+  draw();
+  scrim.classList.add("show");
+  scrim.onclick = e=>{ if(e.target===scrim) hoCloseScrim(scrim); };
+  loadRoster(true).then(()=>{ if(scrim.classList.contains("show")) draw(); });
+}
+function rkPassTo(name){
+  name = String(name||"").trim();
+  if(!name || !rkSel) return;
+  const ids = Array.from(rkSel), now = Date.now(), me = rkMeName();
+  let n = 0;
+  ids.forEach(id=>{
+    const it = (rkState.items||[]).find(x=>x.id===id); if(!it) return;
+    it.claimId = "@" + name.toLowerCase(); it.claimBy = name;
+    it.passBy = me; it.passTs = now; it.ts = now; n++;
+  });
+  rkSel = null;
+  rkTouch();
+  toast(n ? ("Passed " + n + " item" + (n===1?"":"s") + " to " + name) : "Nothing to pass");
+}
+
+/* Handoff "For": Everyone + every approved person (Devices tab names). Old notes
+   keep whatever group they were for (shown as typed). */
+function hoAssignees(){
+  const out = ["Everyone"], seen = new Set(["everyone"]);
+  (_roster||[]).forEach(n=>{ n = String(n||"").trim(); const k = n.toLowerCase(); if(n && !seen.has(k)){ seen.add(k); out.push(n); } });
+  return out;
 }
 
 /* ============================================================

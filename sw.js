@@ -10,7 +10,7 @@
    went on serving the first index.html it ever saw — every update invisible
    until you cleared site data. The comment next to the fetch handler said the
    shell "barely changes", which was wrong the day it was written. */
-const CACHE = "catcaddy-v152-2026-11-02";
+const CACHE = "catcaddy-v154-2026-11-30";
 const SHELL = [
   "./",
   "./index.html",
@@ -129,4 +129,44 @@ self.addEventListener("fetch", e=>{
       return r;
     }).catch(()=>caches.match("./index.html")))
   );
+});
+
+/* v153: PUSH NOTIFICATIONS (Firebase Cloud Messaging).
+   There's no firebase-messaging-sw.js: the Sheet sends a small payload
+   { data:{title, body, view, tag} } through FCM and THIS worker shows it.
+   Every push must show a notification (iPhone revokes push permission from a
+   page that receives pushes silently), so a payload we can't read still shows
+   a plain "CatCaddy" one. Watches mirror the phone's notification; keep titles
+   short (the Sheet clips them). */
+self.addEventListener("push", e=>{
+  let p = {};
+  try{ p = e.data ? e.data.json() : {}; }
+  catch(_){ try{ p = { data:{ body: e.data ? e.data.text() : "" } }; }catch(__){ p = {}; } }
+  const d = (p && p.data) || {}, n = (p && p.notification) || {};
+  const title = String(d.title || n.title || "CatCaddy");
+  const opts = {
+    body: String(d.body || n.body || ""),
+    tag: String(d.tag || n.tag || "catcaddy"),
+    renotify: true,
+    icon: "./icon-192.png",
+    data: { view: String(d.view || "") }
+  };
+  e.waitUntil(self.registration.showNotification(title, opts));
+});
+
+// Tap → bring CatCaddy forward on the right tab (or open it there).
+self.addEventListener("notificationclick", e=>{
+  e.notification.close();
+  const view = (e.notification.data && e.notification.data.view) || "";
+  e.waitUntil((async ()=>{
+    const scope = self.registration.scope;
+    const wins = await self.clients.matchAll({ type:"window", includeUncontrolled:true });
+    const w = wins.find(c=> c.url && c.url.indexOf(scope) === 0);
+    if(w){
+      try{ await w.focus(); }catch(_){}
+      w.postMessage({ type:"catcaddy-open", view });
+      return;
+    }
+    await self.clients.openWindow(scope + (view ? "?open=" + encodeURIComponent(view) : ""));
+  })());
 });
