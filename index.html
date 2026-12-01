@@ -2295,7 +2295,7 @@
        older one is still alive it hands Chrome the OLD manifest — no id, still
        called "Label" — so Chrome keeps recognising the app it already has. A
        different URL is a different cache entry, so this one cannot be stale. -->
-  <link rel="manifest" href="./manifest.json?v=155.1">
+  <link rel="manifest" href="./manifest.json?v=155.2">
   <meta name="theme-color" content="#14171A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -5072,9 +5072,21 @@ function touchSeen(){
 function markLive(){
   try{ sessionStorage.setItem("cc_live", "1"); }catch(e){}
 }
+/* v155.2: WORK COMPUTERS (mouse, no touch screen) sign out when the browser is
+   closed (session marker in sessionStorage) and after 15 min idle -- Chrome's
+   "continue where you left off" can restore a session, the idle clock catches
+   that. They never keep the password or the invoice key past the session.
+   Phones and tablets are unchanged (2 h). */
+const KEY_PCSESS = "cc_sess_v1";
+const IDLE_MS_PC = 15 * 60 * 1000;
+function isComputer(){
+  try{ return matchMedia("(pointer: fine)").matches && !(navigator.maxTouchPoints > 0); }catch(e){ return false; }
+}
+function idleLimit(){ return isComputer() ? IDLE_MS_PC : IDLE_MS; }
+function sessMark(){ try{ sessionStorage.setItem(KEY_PCSESS, "1"); }catch(e){} }
 function idleTooLong(){
   const t = parseInt(localStorage.getItem(KEY_SEEN) || "0", 10);
-  return !t || (Date.now() - t) > IDLE_MS;
+  return !t || (Date.now() - t) > idleLimit();
 }
 function lockNow(msg){
   localStorage.removeItem(KEY_SEEN);
@@ -5092,6 +5104,7 @@ function lockNow(msg){
 // either way the question is only how long it's been.
 document.addEventListener("visibilitychange", ()=>{
   if(document.visibilityState !== "visible") return;
+  if(invKeyGet() && idleTooLong()){ invKeyOut(); return; }   // v155.2
   if(!localStorage.getItem(KEY_UNLOCK)) return;        // no password in play
   if(document.getElementById("lockScreen").classList.contains("hidden") === false) return;
   if(idleTooLong()) lockNow();
@@ -5100,6 +5113,8 @@ document.addEventListener("visibilitychange", ()=>{
 
 // And while it sits open on the counter untouched.
 setInterval(()=>{
+  if(invKeyGet() && idleTooLong()){ invKeyOut(); return; }      // v155.2: invoice-key session too
+  if(isComputer() && idleTooLong() && document.getElementById("lockScreen").classList.contains("hidden")){ invDevKeySet(""); }
   if(!localStorage.getItem(KEY_UNLOCK)) return;
   if(!document.getElementById("lockScreen").classList.contains("hidden")) return;
   if(idleTooLong()) lockNow();
@@ -5108,6 +5123,7 @@ setInterval(()=>{
 async function openApp(){
   touchSeen();
   markLive();
+  sessMark();
   setTimeout(()=>{ try{ invBgRefresh(true); }catch(e){} }, 2500);   // v155.1: new invoices from other phones
   const l = document.getElementById("lockScreen");
   l.classList.add("hidden");
@@ -5388,10 +5404,18 @@ async function tryUnlock(pass){
 
 async function bootLock(){
   try{ document.getElementById("lockSub").textContent = rotLine(BOOT_LINES, "boot"); }catch(e){}
+  // v155.2: a computer whose browser was closed starts signed out
+  if(isComputer()){
+    let live = false; try{ live = !!sessionStorage.getItem(KEY_PCSESS); }catch(e){}
+    if(!live){
+      try{ localStorage.removeItem(KEY_UNLOCK); localStorage.removeItem(KEY_SEEN); }catch(e){}
+      invDevKeySet(""); invKeySet(null);
+    }
+  }
   // v155.1: an invoice-key session in this tab
   const _ik = invKeyGet();
   if(_ik){
-    if(idleTooLong()){ invKeySet(null); return showLock("Signed out after 2 hours idle."); }
+    if(idleTooLong()){ invKeySet(null); return showLock(isComputer() ? "Signed out after 15 minutes idle." : "Signed out after 2 hours idle."); }
     if(navigator.onLine){
       try{
         const d = await invKeyCheck(_ik.key);
@@ -5440,12 +5464,13 @@ async function bootLock(){
 }
 
 /* v155.1: the key option is for work computers -- it shows only on a computer
-   (mouse + wide screen) or when the address ends in ?invoice; phones never see it. */
+   (mouse, no touch screen) or when the address ends in ?invoice; phones never see it. */
 (function(){
   let want = false;
   try{
     const u = new URL(location.href);
-    want = u.searchParams.has("invoice") || (matchMedia("(hover: hover) and (pointer: fine)").matches && innerWidth >= 900);
+    // v155.2: computers only (mouse AND no touch screen) -- a phone can never match
+    want = u.searchParams.has("invoice") || isComputer();
     if(u.searchParams.has("invoice")){
       const f = document.getElementById("lockKeyForm"); if(f) f.hidden = false;
     }
@@ -7462,7 +7487,7 @@ let rec = null, micOn = false, heardText = "";
 let micMode = "scrap";
 /* Single source of truth for the build number. Bump on EVERY change so the
    About screen always tells the user whether they're on the latest. */
-const APP_VERSION = "v155.1";
+const APP_VERSION = "v155.2";
 /* ---- tap vs hold ----
    A produce room is loud, so the short press stays exactly as it was: one
    burst, one commit, nothing running while a forklift goes past. Holding is
@@ -11353,7 +11378,7 @@ function pdfiDone(r){
 function pdfInvParse(pages){
   const out = { inv:"", date:"", cust:"", pages:(pages || []).length,
                 detail:{ rows:[], totals:{}, seen:false },
-                summary:{ rows:[], totals:null, seen:false } };
+                summary:{ rows:[], totals:null, seen:false, tail:[] } };
   let mode = "", dept = "";
   (pages || []).forEach((items, pi)=>{
     const page = pi + 1;
@@ -11386,12 +11411,14 @@ function pdfInvParse(pages){
         if(n.length >= 2) out.detail.totals[dept] = { ord:n[0], dr:n[1] };
         inTable = false; return;
       }
-      if(mode === "summary" && /^Totals\b/i.test(tx)){
+      // v155.2: real SAP PDFs may say "Total", "Totals:", "Grand Total", "Summary Totals"
+      if(mode === "summary" && /^(Grand\s+|Summary\s+|Short\s+Summary\s+)?Totals?\b/i.test(tx)){
         close();
         const n = L.t.map(t=>pdfiNum(t.s)).filter(v=>v !== null);
         if(n.length >= 3) out.summary.totals = { ord:n[0], ship:n[1], diff:n[2] };
         inTable = false; return;
       }
+      if(mode === "summary"){ out.summary.tail.push(tx.slice(0, 90)); if(out.summary.tail.length > 4) out.summary.tail.shift(); }
       if(!inTable || !mode) return;
       const st = pdfiStart(L, mode);
       if(st){ close(); cur = st; return; }
@@ -11458,7 +11485,9 @@ function pdfInvCheck(P){
       s.ord += r.ord; s.ship += r.ship; s.diff += r.diff;
     });
     const t = S.totals;
-    if(!t){ ok = false; res.why.push("no summary Totals"); }
+    // v155.2: no Totals line at all (the real SAP PDF's summary had none): if every
+    // row is complete and its own Ord - Ship = Diff checks, file it as read.
+    if(!t){ if(!S.rows.length) ok = false; res.why.push("no summary Totals" + (ok ? " (rows self-checked, filed)" : "") + (S.tail && S.tail.length ? " | last lines: " + S.tail.join(" / ") : "")); }
     else if(pdfiR3(s.ord) !== pdfiR3(t.ord) || pdfiR3(s.ship) !== pdfiR3(t.ship) || pdfiR3(s.diff) !== pdfiR3(t.diff)){
       ok = false; res.why.push("summary rows " + pdfiR3(s.ord) + "/" + pdfiR3(s.ship) + "/" + pdfiR3(s.diff) + " vs Totals " + t.ord + "/" + t.ship + "/" + t.diff);
     }
@@ -11592,17 +11621,22 @@ async function pdfLocalUpload(file){
       pdfFilePages(pages);
       if(s.kind === "shipped") shipN = pages.length; else shortN = pages.length;
     });
+    // v155.2: a section that didn't add up is SHOWN right away (rows flagged "need a
+    // look"); the reader runs in the background and replaces it only if it comes back
+    // with rows. If the reader fails, what's on screen stays.
     fall.forEach(s=>{
       const local = pdfPagesOf(P, s.rows, s.kind, true);
+      pdfFilePages(local);
+      if(s.kind === "shipped") shipN = local.length; else shortN = local.length;
       const only = local.map(p=>p.head.page);
-      queueGemini(s.kind, { localPages: local, onlyPages: only.length ? only : null });
+      queueGemini(s.kind, { swapInv: key, onlyPages: only.length ? only : null });
     });
     const bits = ["#" + (P.inv || "no invoice #")];
     if(shipN) bits.push("Shipped " + shipN + " page" + (shipN === 1 ? "" : "s"));
     if(shortN) bits.push("Shorted " + shortN + " page" + (shortN === 1 ? "" : "s"));
     if(good.length) bits.push("totals match");
     if(fall.length) bits.push(fall.map(s=>s.kind === "shipped" ? "Shipped" : "Shorted").join(" + ") +
-                              " didn't add up — reading again");
+                              " didn't add up — check the flagged rows (re-reading in the background)");
     toast(bits.join(" · "));
   };
   const inv = orders().find(x=>x.inv === key);
@@ -11827,6 +11861,16 @@ async function aiPump(){
     aiRenderQueue();
     // v154: a fallback for one section keeps only that section's PDF pages
     const keep = job.onlyPages ? res.pages.filter(pg=>{ const n = String(pg.page || "").replace(/\D/g, ""); return !n || job.onlyPages.includes(n); }) : res.pages;
+    // v155.2: background re-read of a flagged section -> swap the flagged pages out
+    if(job.swapInv && keep.some(pg=>(pg.rows || []).length)){
+      const all = orders(), inv = all.find(x=>x.inv === job.swapInv);
+      if(inv){
+        inv.pages.filter(pg=>pageKind(pg) === job.kind).forEach(pg=>invTombPage(job.swapInv, pg.fp));
+        inv.pages = inv.pages.filter(pg=>pageKind(pg) !== job.kind);
+        saveOrders(all);
+        await new Promise(r=>setTimeout(r, 5));
+      }
+    }
     const r = invPromptApply(keep, job.kind, "PDF");
     if(!r.pages) toast("No rows found in the PDF");
     else toast("PDF \u00b7 " + r.pages + " page" + (r.pages === 1 ? "" : "s") + " \u00b7 " + r.rows + " rows" +
@@ -11853,6 +11897,9 @@ async function aiPump(){
       if(job.localPages){                  // v154: file the PDF's own read, flagged
         const i = aiQ.indexOf(job); if(i >= 0) aiQ.splice(i, 1);
         aiRenderQueue(); pdfFileFlagged(job);
+      }else if(job.swapInv){               // v155.2: flagged rows already showing -- keep them
+        const i = aiQ.indexOf(job); if(i >= 0) aiQ.splice(i, 1);
+        aiRenderQueue(); toast("Re-read didn't work \u2014 the PDF's rows stay, check the flagged ones");
       }else{
         aiRenderQueue();
         toast(res.msg || "Read failed");
